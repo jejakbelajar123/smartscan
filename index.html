@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PINTAR Smart-Scan</title>
+<meta name="claude:search" content="Alat pra-asesmen uang rupiah kertas rusak: pengguna memilih pecahan, memfoto atau mengunggah uang di atas latar polos, lalu alat mengukur luas, panjang dan lebar sisa fisik uang serta persentase keutuhannya terhadap ukuran asli. Hasil ditandai layak, zona batas, atau tidak layak terhadap ambang dua pertiga, lengkap dengan overlay deteksi, checklist nomor seri dan QR ringkasan. Mirip pemindai dokumen atau kalkulator kelayakan penukaran uang rusak.">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0c2f5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Smart-Scan">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alat kerja kasir yang tenang dan tepat — seperti meja periksa uang di loket kas.
+   IDEA: alas periksa gelap dengan bingkai ukur; uang diletakkan, garis ukur emas menunjukkan ukuran asli.
+   PICTURE: kanvas foto besar dengan overlay deteksi (keping) dan bayangan ukuran asli pecahan.
+   COLOUR and TYPE: biru tua kas #0c2f5c dominan, kertas putih, emas #c9962b sebagai garis ukur; Plus Jakarta Sans.
+   LAYOUT: judul kecil, lalu kanvas kiri + panel kontrol/hasil kanan; di HP bertumpuk. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f9,#0b1322);--card:light-dark(#fff,#121d31);--ink:light-dark(#0f1b2d,#e8eef8);--mut:light-dark(#5a6a82,#94a3bb);--line:light-dark(#dbe2ec,#243450);--blue:light-dark(#0c2f5c,#7fb0ff);--band:#0c2f5c;--gold:#c9962b;--ok:light-dark(#127a46,#4cd38a);--warn:light-dark(#a35f00,#ffbe55);--bad:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff;padding:14px max(4vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mark{width:34px;height:34px;border-radius:9px;background:#fff1;display:grid;place-items:center;border:1px solid #fff3}
+.top h1{font-size:19px;margin:0;line-height:1.1;font-weight:800}.top p{margin:0;font-size:13px;opacity:.8}
+.inst{background:var(--gold);color:#0c2f5c;border:0;border-radius:99px;padding:8px 16px;min-height:40px;font-weight:800;cursor:pointer}
+.ios{background:#fff;color:#0f1b2d;border-radius:14px;padding:14px 16px;margin:0 max(4vw,14px);max-width:1240px;font-size:14px;box-shadow:0 8px 24px #0003;position:relative;top:10px}
+.ios b{display:block;margin-bottom:4px}
+.tag{margin-left:auto;font-size:12px;border:1px solid #ffffff55;border-radius:99px;padding:4px 10px}
+</style>
+<header class="top">
+  <div class="mark"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#c9962b" stroke-width="1.8"><rect x="2" y="5" width="16" height="10" rx="1.5"/><path d="M2 8h3M15 12h3"/><circle cx="10" cy="10" r="2.3"/></svg></div>
+  <div><h1>PINTAR Smart-Scan</h1><p>Pra-asesmen keutuhan uang Rupiah kertas rusak</p></div>
+  <span class="tag">Prototipe internal · Unit Operasional Kas</span>
+  <button class="inst" id="btnInstall" hidden>Pasang aplikasi</button>
+</header>
+<div class="ios" id="iosHint" hidden><b>Pasang di iPhone / iPad</b>Buka di Safari, ketuk ikon <b style="display:inline">Bagikan</b> (kotak dengan panah ke atas), lalu pilih <b style="display:inline">Tambah ke Layar Utama</b>. <button class="btn alt" id="iosClose" style="margin-top:10px;min-height:40px;width:100%">Mengerti</button></div>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,2.5vw,28px) max(4vw,14px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#0d1626;border-radius:16px;position:relative;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center;box-shadow:0 10px 30px #0c2f5c22}
+.stage canvas{width:100%;height:100%;object-fit:contain;display:block}
+.drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#dfe7f3;cursor:pointer;padding:20px}
+.drop svg{width:min(78%,440px);height:auto}
+.drop b{display:block;font-size:18px;margin-top:10px}.drop span{font-size:14px;opacity:.75}
+.scanline{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);box-shadow:0 0 18px var(--gold);top:0;display:none;animation:sweep 1s ease-in-out infinite alternate}
+.busy .scanline{display:block}@keyframes sweep{to{top:calc(100% - 3px)}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tips{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;font-size:14px;color:var(--mut)}
+.tips li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.tips b{color:var(--ink);display:block;font-size:14px}
+@media(max-width:900px){.tips{display:none}}
+</style>
+<main class="wrap">
+<section>
+  <div class="stage" id="stage">
+    <canvas id="cv" hidden></canvas>
+    <label class="drop" id="drop" for="file">
+      <div>
+        <svg viewBox="0 0 440 230" aria-hidden="true">
+          <rect x="10" y="10" width="420" height="210" rx="14" fill="#16223a" stroke="#2c3d5e"/>
+          <g transform="rotate(-5 220 115)">
+            <rect x="80" y="62" width="250" height="108" rx="4" fill="#c43c3c"/>
+            <path d="M330 62v108h-38l14-20-10-22 16-18-12-22 14-26z" fill="#16223a"/>
+            <rect x="96" y="78" width="70" height="76" rx="3" fill="#ffffff22"/><circle cx="250" cy="116" r="22" fill="#ffffff2a"/>
+            <rect x="80" y="62" width="275" height="108" rx="4" fill="none" stroke="#c9962b" stroke-width="2.5" stroke-dasharray="9 7"/>
+          </g>
+          <text x="220" y="206" text-anchor="middle" fill="#c9962b" font-size="13" font-family="Plus Jakarta Sans,sans-serif">garis emas = ukuran asli pecahan</text>
+        </svg>
+        <b>Ketuk untuk foto / unggah uang rusak</b>
+        <span>Latar polos gelap · uang diratakan · foto tegak lurus dari atas · jangan sentuh tepi foto</span>
+      </div>
+    </label>
+    <div class="scanline"></div>
+  </div>
+  <div class="legend" id="legend" hidden><span><i style="background:#2fd0c8aa"></i>Fisik uang terdeteksi</span><span><i style="border:2px dashed #c9962b"></i>Ukuran asli pecahan</span><span><i style="border:2px solid #7fb0ff"></i>Bingkai ukur keping</span></div>
+  <ul class="tips">
+    <li><b>Latar gelap & polos</b>Meja hitam atau kain gelap. Tanda air yang pucat bisa hilang di latar putih.</li>
+    <li><b>Ratakan uang</b>Uang yang terlipat atau kusut diratakan dulu agar luasnya tidak berkurang.</li>
+    <li><b>Beri jarak dari tepi</b>Uang tidak boleh menyentuh tepi foto.</li>
+  </ul>
+</section>
+
+<style>
+.panel{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#08142a)}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{min-height:46px;padding:10px 16px;border-radius:12px;border:0;background:var(--band);color:#fff;font-weight:700;cursor:pointer;flex:1 1 140px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.small{font-size:13px;color:var(--mut);margin:8px 0 0}
+</style>
+<section class="panel">
+  <div class="card">
+    <h2>1 · Pecahan & tahun emisi</h2>
+    <div class="chips" id="denoms"></div>
+    <div class="row"><div class="chips" id="emisi"></div></div>
+    <h2 style="margin-top:14px">2 · Kondisi uang</h2>
+    <div class="chips" id="mode">
+      <button class="chip" data-m="1" aria-pressed="true">Satu kesatuan</button>
+      <button class="chip" data-m="2" aria-pressed="false">Terbelah 2 bagian</button>
+    </div>
+    <div class="row">
+      <label class="btn" for="cam" style="text-align:center">Foto dengan kamera</label>
+      <label class="btn alt" for="file" style="text-align:center">Unggah dari galeri</label>
+    </div>
+    <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="file" accept="image/*" hidden>
+    <p class="small" id="sizeinfo"></p>
+  </div>
+
+<style>
+.res{display:none}.res.on{display:block}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pct{font-size:clamp(44px,7vw,60px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.pill{padding:6px 12px;border-radius:99px;font-weight:700;font-size:14px;color:#fff}
+.meter{position:relative;height:14px;border-radius:99px;background:var(--line);margin:14px 0 22px}
+.meter>div{height:100%;border-radius:99px;transition:width .5s}
+.meter .th{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);left:66.67%}
+.meter .th span{position:absolute;top:22px;left:-20px;font-size:12px;color:var(--mut);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.warn{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#fff4e0,#33260c);color:var(--warn);font-size:14px}
+.ctl{display:grid;gap:6px;margin-top:12px;font-size:14px}
+.ctl input[type=range]{width:100%;accent-color:var(--gold);height:30px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px;cursor:pointer}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--band);flex:none}
+.serial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:4px 0 6px}
+.serial input{min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:transparent;text-transform:uppercase}
+.verdict{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600;font-size:15px}
+.qr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.qr #qr{background:#fff;padding:8px;border-radius:10px;line-height:0}
+</style>
+  <div class="card res" id="res">
+    <h2>3 · Hasil pra-asesmen</h2>
+    <div class="big"><span class="pct" id="pct">–</span><span class="pill" id="pill">–</span></div>
+    <div class="meter"><div id="bar"></div><i class="th"><span>batas 2/3</span></i></div>
+    <table><tbody id="tbl"></tbody></table>
+    <div id="warns"></div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;font-size:14px;font-weight:600">Koreksi pengukuran</summary>
+      <div class="ctl"><label for="adj">Koreksi skala: <b id="adjv">100%</b></label><input type="range" id="adj" min="90" max="110" step="0.5" value="100">
+      <span class="small" style="margin:0">Geser sampai garis emas pas dengan sisi asli uang yang masih utuh.</span></div>
+      <div class="ctl"><label for="sens">Sensitivitas deteksi: <b id="sensv">100%</b></label><input type="range" id="sens" min="60" max="140" step="5" value="100"></div>
+      <div class="row"><button class="btn alt" id="flip">Balik sisi utuh</button></div>
+    </details>
+  </div>
+
+  <div class="card res" id="chk">
+    <h2>4 · Syarat selain luas</h2>
+    <label class="chk"><input type="checkbox" id="c1"><span>Ciri keaslian Rupiah masih dapat dikenali</span></label>
+    <label class="chk"><input type="checkbox" id="c2"><span>Kerusakan tidak dilakukan dengan sengaja</span></label>
+    <label class="chk" id="c3w"><input type="checkbox" id="c3"><span>Kedua nomor seri lengkap dan sama</span></label>
+    <div class="serial" id="serials" hidden><input id="s1" placeholder="No. seri bagian 1" aria-label="Nomor seri bagian 1"><input id="s2" placeholder="No. seri bagian 2" aria-label="Nomor seri bagian 2"></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="qr" style="margin-top:14px"><div id="qr"></div>
+      <div style="flex:1 1 180px"><p class="small" style="margin:0 0 8px">QR ringkasan hasil untuk dibaca petugas loket. Bukan tiket reservasi.</p>
+      <div class="row" style="margin:0"><button class="btn alt" id="copy">Salin ringkasan</button><a class="btn" href="https://pintar.bi.go.id" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Reservasi di PINTAR</a></div>
+      <p class="small" id="copied"></p></div>
+    </div>
+  </div>
+  <p class="small">Estimasi berdasarkan foto, bukan keputusan penggantian. Penilaian akhir oleh petugas Bank Indonesia sesuai PBI No. 3 Tahun 2026: uang kertas diganti bila fisiknya lebih besar dari 2/3 ukuran asli.</p>
+</section>
+</main>
+
+<script src="./qrcode.min.js"></script>
+<script>
+// Inti analisis citra PINTAR Smart-Scan (tanpa DOM, bisa diuji di Node)
+const SCAN = (() => {
+  function borderBg(px, w, h) {
+    const b = Math.max(3, Math.round(Math.min(w, h) * 0.04));
+    const R = [], G = [], B = [];
+    for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) {
+      if (x >= b && x < w - b && y >= b && y < h - b) continue;
+      const i = (y * w + x) * 4; R.push(px[i]); G.push(px[i + 1]); B.push(px[i + 2]);
+    }
+    const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+    return [med(R), med(G), med(B)];
+  }
+  function otsu(hist, n) {
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let sB = 0, wB = 0, best = 0, t = 0;
+    for (let i = 0; i < 256; i++) {
+      wB += hist[i]; if (!wB) continue; const wF = n - wB; if (!wF) break;
+      sB += i * hist[i]; const mB = sB / wB, mF = (sum - sB) / wF;
+      const v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; t = i; }
+    }
+    return t;
+  }
+  function morph(m, w, h, r, dilate) {
+    const tmp = new Uint8Array(m.length), out = new Uint8Array(m.length);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let v = dilate ? 0 : 1;
+      for (let k = -r; k <= r; k++) { const xx = x + k; const s = xx < 0 || xx >= w ? 0 : m[y * w + xx]; if (dilate ? s : !s) { v = dilate ? 1 : 0; break; } }
+      tmp[y * w + x] = v;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let v = dilate ? 0 : 1;
+      for (let k = -r; k <= r; k++) { const yy = y + k; const s = yy < 0 || yy >= h ? 0 : tmp[yy * w + x]; if (dilate ? s : !s) { v = dilate ? 1 : 0; break; } }
+      out[y * w + x] = v;
+    }
+    return out;
+  }
+  function label(m, w, h, val) {
+    const lab = new Int32Array(m.length).fill(-1), comps = [], st = new Int32Array(m.length);
+    for (let p = 0; p < m.length; p++) {
+      if (m[p] !== val || lab[p] >= 0) continue;
+      const id = comps.length; let top = 0, n = 0, edge = false; st[top++] = p; lab[p] = id;
+      while (top) {
+        const q = st[--top]; n++; const x = q % w, y = (q / w) | 0;
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edge = true;
+        if (x > 0 && m[q - 1] === val && lab[q - 1] < 0) { lab[q - 1] = id; st[top++] = q - 1; }
+        if (x < w - 1 && m[q + 1] === val && lab[q + 1] < 0) { lab[q + 1] = id; st[top++] = q + 1; }
+        if (y > 0 && m[q - w] === val && lab[q - w] < 0) { lab[q - w] = id; st[top++] = q - w; }
+        if (y < h - 1 && m[q + w] === val && lab[q + w] < 0) { lab[q + w] = id; st[top++] = q + w; }
+      }
+      comps.push({ id, n, edge });
+    }
+    return { lab, comps };
+  }
+  function hull(pts) {
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const lo = [], up = [];
+    for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i]; while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    up.pop(); lo.pop(); return lo.concat(up);
+  }
+  function minRect(hp) {
+    let best = null;
+    for (let i = 0; i < hp.length; i++) {
+      const a = hp[i], b = hp[(i + 1) % hp.length];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!L) continue;
+      const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      let mnu = 1e9, mxu = -1e9, mnv = 1e9, mxv = -1e9;
+      for (const p of hp) { const u = p[0] * ux + p[1] * uy, v = -p[0] * uy + p[1] * ux; if (u < mnu) mnu = u; if (u > mxu) mxu = u; if (v < mnv) mnv = v; if (v > mxv) mxv = v; }
+      const A = (mxu - mnu) * (mxv - mnv);
+      if (!best || A < best.A) best = { A, ux, uy, mnu, mxu, mnv, mxv };
+    }
+    let { ux, uy, mnu, mxu, mnv, mxv } = best;
+    let du = mxu - mnu, dv = mxv - mnv;
+    if (dv > du) { // pastikan sumbu u = sisi panjang
+      [ux, uy] = [-uy, ux];
+      [mnu, mxu, mnv, mxv] = [mnv, mxv, -mxu, -mnu]; [du, dv] = [dv, du];
+    }
+    const P = (u, v) => [u * ux - v * uy, u * uy + v * ux];
+    return { ux, uy, mnu, mxu, mnv, mxv, len: du + 1, wid: dv + 1, P,
+      corners: [P(mnu, mnv), P(mxu, mnv), P(mxu, mxv), P(mnu, mxv)] };
+  }
+  // coverage of mask along a short edge (u fixed) – indicates a straight, intact edge
+  function edgeCover(r, m, w, h, u) {
+    let hit = 0, n = 0;
+    for (let v = r.mnv + 2; v <= r.mxv - 2; v += 1) {
+      const [x, y] = r.P(u, v); const xi = Math.round(x), yi = Math.round(y); n++;
+      if (xi >= 0 && yi >= 0 && xi < w && yi < h && m[yi * w + xi]) hit++;
+    }
+    return n ? hit / n : 0;
+  }
+
+  // img: {data,width,height}; note: {L: panjang mm, W: lebar mm}; opt: {maxPieces, scaleAdj}
+  function analyze(img, note, opt = {}) {
+    const { data: px, width: w, height: h } = img;
+    const maxPieces = opt.maxPieces || 1;
+    const bg = borderBg(px, w, h);
+    const N = w * h, d = new Uint8Array(N), hist = new Float64Array(256);
+    for (let p = 0, i = 0; p < N; p++, i += 4) {
+      const dr = px[i] - bg[0], dg = px[i + 1] - bg[1], db = px[i + 2] - bg[2];
+      const v = Math.min(255, Math.round(Math.sqrt(dr * dr + dg * dg + db * db) * 0.75));
+      d[p] = v; hist[v]++;
+    }
+    let t = otsu(hist, N); t = Math.max(t * (opt.sens || 1), 18);
+    let m = new Uint8Array(N); for (let p = 0; p < N; p++) m[p] = d[p] > t ? 1 : 0;
+    m = morph(morph(m, w, h, 1, false), w, h, 1, true);          // open
+    m = morph(morph(m, w, h, 2, true), w, h, 2, false);          // close
+    const { lab, comps } = label(m, w, h, 1);
+    comps.sort((a, b) => b.n - a.n);
+    if (!comps.length || comps[0].n < N * 0.01) return { ok: false, reason: 'Uang tidak terdeteksi. Pastikan latar polos dan kontras, dan uang tidak menyentuh tepi foto.' };
+    const keep = comps.filter((c, i) => i < maxPieces && c.n >= comps[0].n * 0.12 && c.n >= N * 0.004);
+    const ids = new Set(keep.map(c => c.id));
+    const mm = new Uint8Array(N); for (let p = 0; p < N; p++) if (ids.has(lab[p])) mm[p] = 1;
+    // tutup lubang kecil (bintik), lubang besar dibiarkan (dihitung hilang)
+    const holes = label(mm, w, h, 0); let total = 0; keep.forEach(c => total += c.n);
+    const fillIds = new Set(holes.comps.filter(c => !c.edge && c.n < total * 0.015).map(c => c.id));
+    for (let p = 0; p < N; p++) if (!mm[p] && fillIds.has(holes.lab[p])) mm[p] = 1;
+    // titik batas per keping -> persegi panjang minimum
+    const res = [];
+    for (const c of keep) {
+      const pts = [];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const p = y * w + x; if (lab[p] !== c.id) continue;
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1 || lab[p - 1] !== c.id || lab[p + 1] !== c.id || lab[p - w] !== c.id || lab[p + w] !== c.id) pts.push([x + 0.5, y + 0.5]);
+      }
+      const r = minRect(hull(pts));
+      res.push({ id: c.id, r, n: c.n, edge: c.edge });
+    }
+    // area total = semua piksel mask akhir
+    let area = 0; for (let p = 0; p < N; p++) area += mm[p];
+    // skala px/mm: asumsi minimal satu sisi asli utuh (lebar 65 mm atau panjang penuh)
+    const sumLen = res.reduce((a, q) => a + q.r.len, 0);
+    const maxWid = Math.max(...res.map(q => q.r.wid));
+    const sW = maxWid / note.W, sL = sumLen / note.L;
+    let s = Math.max(sW, sL), from = sW >= sL ? 'lebar' : 'panjang';
+    s *= (opt.scaleAdj || 1);
+    const fullPx = note.L * note.W * s * s;
+    const pct = 100 * area / fullPx;
+    // sisi utuh (anchor ghost) untuk keping utama
+    const r0 = res[0].r;
+    const cA = edgeCover(r0, mm, w, h, r0.mnu + 2), cB = edgeCover(r0, mm, w, h, r0.mxu - 2);
+    return {
+      ok: true, bg, threshold: t, mask: mm, pieces: res, areaPx: area, scale: s, scaleFrom: from,
+      areaMm2: area / (s * s), fullMm2: note.L * note.W, pct,
+      dims: res.map(q => ({ len: q.r.len / s, wid: q.r.wid / s })),
+      anchor: cA >= cB ? 'min' : 'max', touchesEdge: res.some(q => q.edge)
+    };
+  }
+  return { analyze, minRect, hull };
+})();
+
+</script>
+<script>
+{
+const NOTES={'2022':{100000:151,50000:146,20000:141,10000:136,5000:131,2000:126,1000:121},'2016':{100000:151,50000:149,20000:147,10000:145,5000:143,2000:141,1000:141}};
+const COL={100000:'#c43c3c',50000:'#2f5fb3',20000:'#2f8f5b',10000:'#7b4fa8',5000:'#9a6a3a',2000:'#7d8590',1000:'#6f8f3a'};
+const st={den:100000,te:'2022',mode:1,img:null,an:null,adj:1,sens:1,anchorFlip:false};
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp'+n.toLocaleString('id-ID');
+const fmt=(n,d=1)=>n.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+function chips(){
+  $('denoms').innerHTML=Object.keys(NOTES[st.te]).sort((a,b)=>b-a).map(d=>`<button class="chip" data-d="${d}" aria-pressed="${+d===st.den}">${rp(+d)}</button>`).join('');
+  $('emisi').innerHTML=['2022','2016'].map(t=>`<button class="chip" data-t="${t}" aria-pressed="${t===st.te}">TE ${t}</button>`).join('');
+  $('sizeinfo').textContent=`Ukuran asli ${rp(st.den)} TE ${st.te}: ${NOTES[st.te][st.den]} × 65 mm (${fmt(NOTES[st.te][st.den]*65,0)} mm²). Sisa fisik harus lebih dari ${fmt(NOTES[st.te][st.den]*65*2/3,0)} mm².`;
+}
+$('denoms').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;st.den=+b.dataset.d;chips();run()};
+$('emisi').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.te=b.dataset.t;chips();run()};
+$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mode=+b.dataset.m;for(const c of $('mode').children)c.setAttribute('aria-pressed',c===b);$('serials').hidden=st.mode!==2;run()};
+function load(f){
+  if(!f)return;const url=URL.createObjectURL(f);const im=new Image();
+  im.onload=()=>{st.img=im;st.adj=1;st.sens=1;st.anchorFlip=false;$('adj').value=100;$('sens').value=100;$('adjv').textContent='100%';$('sensv').textContent='100%';run()};
+  im.onerror=()=>alertBox('Foto tidak dapat dibaca. Coba format JPG atau PNG.');
+  im.src=url;
+}
+$('file').onchange=e=>load(e.target.files[0]);$('cam').onchange=e=>load(e.target.files[0]);
+const stage=$('stage');
+stage.ondragover=e=>e.preventDefault();stage.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};
+function alertBox(msg){$('res').classList.add('on');$('chk').classList.remove('on');$('pct').textContent='–';$('pill').textContent='Gagal';$('pill').style.background='var(--bad)';$('tbl').innerHTML='';$('warns').innerHTML=`<p class="warn">${msg}</p>`}
+let work=null;
+function run(){
+  if(!st.img)return;
+  const MAX=900,im=st.img,k=Math.min(1,MAX/Math.max(im.naturalWidth,im.naturalHeight));
+  const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+  work=document.createElement('canvas');work.width=w;work.height=h;const x=work.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+  stage.classList.add('busy');$('drop').hidden=true;$('cv').hidden=false;$('legend').hidden=false;
+  setTimeout(()=>{
+    try{
+      const L=NOTES[st.te][st.den];
+      st.an=SCAN.analyze(x.getImageData(0,0,w,h),{L,W:65},{maxPieces:st.mode,sens:st.sens});
+      st.an.bgImg=x.getImageData(0,0,w,h);
+    }catch(err){st.an={ok:false,reason:'Terjadi kesalahan saat memproses foto.'}}
+    stage.classList.remove('busy');
+    if(!st.an.ok){draw();alertBox(st.an.reason);return}
+    render();
+  },60);
+}
+function cur(){ // nilai setelah koreksi skala
+  const a=st.an,s=a.scale*st.adj,L=NOTES[st.te][st.den];
+  return {s,L,pct:100*a.areaPx/(L*65*s*s),area:a.areaPx/(s*s),dims:a.pieces.map(p=>({len:p.r.len/s,wid:p.r.wid/s}))};
+}
+function draw(){
+  const cv=$('cv'),a=st.an,im=st.img;if(!work)return;
+  const w=work.width,h=work.height;cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(work,0,0);
+  if(!a||!a.ok)return;
+  const id=g.getImageData(0,0,w,h),d=id.data;
+  for(let p=0;p<a.mask.length;p++){if(a.mask[p]){const i=p*4;d[i]=d[i]*.4+47*.6;d[i+1]=d[i+1]*.4+208*.6;d[i+2]=d[i+2]*.4+200*.6}}
+  g.putImageData(id,0,0);
+  const lw=Math.max(2,w/320);
+  g.lineWidth=lw;g.strokeStyle='#7fb0ff';
+  for(const p of a.pieces){g.beginPath();p.r.corners.forEach((c,i)=>i?g.lineTo(...c):g.moveTo(...c));g.closePath();g.stroke()}
+  if(st.mode===1){
+    const c=cur(),r=a.pieces[0].r,Lp=c.L*c.s,Wp=65*c.s;
+    let anchor=a.anchor;if(st.anchorFlip)anchor=anchor==='min'?'max':'min';
+    const u0=anchor==='min'?r.mnu:r.mxu-Lp,vmid=(r.mnv+r.mxv)/2;
+    const v0=r.wid>=Wp?r.mnv:(a.scaleFrom==='lebar'?r.mnv:vmid-Wp/2);
+    const pts=[r.P(u0,v0),r.P(u0+Lp,v0),r.P(u0+Lp,v0+Wp),r.P(u0,v0+Wp)];
+    g.setLineDash([lw*4,lw*3]);g.strokeStyle='#c9962b';g.lineWidth=lw*1.3;g.beginPath();pts.forEach((c,i)=>i?g.lineTo(...c):g.moveTo(...c));g.closePath();g.stroke();g.setLineDash([]);
+  }
+  // label dimensi
+  const c=cur();g.font=`700 ${Math.max(13,w/45)}px Plus Jakarta Sans,sans-serif`;
+  a.pieces.forEach((p,i)=>{const t=`${fmt(c.dims[i].len,0)} × ${fmt(c.dims[i].wid,0)} mm`;const [cx,cy]=p.r.P((p.r.mnu+p.r.mxu)/2,(p.r.mnv+p.r.mxv)/2);const tw=g.measureText(t).width;g.fillStyle='#0c2f5ccc';g.fillRect(cx-tw/2-8,cy-14-w/90,tw+16,28+w/45);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,cx,cy)});
+}
+function status(p){return p>=70?{t:'Kemungkinan layak',c:'var(--ok)',k:'LAYAK'}:p>66.67-3.67?{t:'Zona batas — cek petugas',c:'var(--warn)',k:'BATAS'}:{t:'Kemungkinan tidak layak',c:'var(--bad)',k:'TIDAK LAYAK'}}
+function render(){
+  const a=st.an,c=cur(),s=status(c.pct);
+  $('res').classList.add('on');$('chk').classList.add('on');
+  $('pct').textContent=fmt(c.pct)+'%';$('pill').textContent=s.t;$('pill').style.background=s.c;
+  $('bar').style.width=Math.min(100,c.pct)+'%';$('bar').style.background=s.c;
+  const rows=[['Pecahan',`${rp(st.den)} · TE ${st.te}`],['Ukuran asli',`${c.L} × 65 mm`],['Luas asli',fmt(c.L*65,0)+' mm²'],['Luas fisik terukur',fmt(c.area,0)+' mm²'],
+    ...c.dims.map((d,i)=>[c.dims.length>1?`Dimensi bagian ${i+1}`:'Panjang × lebar terukur',`${fmt(d.len)} × ${fmt(d.wid)} mm`]),
+    ['Patokan skala',a.scaleFrom==='lebar'?'Lebar asli 65 mm':`Panjang asli ${c.L} mm`],['Luas minimal (>2/3)',fmt(c.L*65*2/3,0)+' mm²']];
+  $('tbl').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  const W=[];const L=c.L;
+  if(a.touchesEdge)W.push('Uang menyentuh tepi foto. Foto ulang dengan jarak dari tepi agar luas tidak terpotong.');
+  const lum=(a.bg[0]+a.bg[1]+a.bg[2])/3;if(lum>150)W.push('Latar terang terdeteksi. Bagian pucat (tanda air) bisa tidak terhitung; gunakan latar gelap.');
+  if(st.mode===1&&a.scaleFrom==='lebar'&&c.dims[0].len>L*1.04){
+    const all=NOTES[st.te],near=Object.keys(all).find(k=>Math.abs(all[k]-c.dims[0].len)<3);
+    W.push(`Panjang terukur (${fmt(c.dims[0].len,0)} mm) melebihi ${rp(st.den)} TE ${st.te}.`+(near?` Cocok dengan ${rp(+near)} — periksa pilihan pecahan.`:' Periksa pilihan pecahan atau tahun emisi.'));
+  }
+  if(st.mode===2&&a.pieces.length<2)W.push('Hanya 1 bagian terdeteksi. Letakkan kedua bagian berdampingan dengan sedikit jarak.');
+  if(st.mode===1&&a.pieces.length===1&&c.pct<99&&a.scaleFrom==='panjang')W.push('Skala diambil dari panjang uang karena lebar terlihat terpotong. Pastikan panjang asli masih utuh.');
+  $('warns').innerHTML=W.map(x=>`<p class="warn">${x}</p>`).join('');
+  draw();verdict();
+}
+function verdict(){
+  if(!st.an||!st.an.ok)return;
+  const c=cur(),s=status(c.pct),ser=st.mode===2?($('s1').value.trim().toUpperCase()):'';
+  const s2=$('s2').value.trim().toUpperCase();
+  let serialOk=$('c3').checked;
+  if(st.mode===2&&ser&&s2){serialOk=ser===s2;$('c3').checked=serialOk}
+  const ok=[$('c1').checked,$('c2').checked,serialOk].every(Boolean);
+  let txt,col;
+  if(s.k==='TIDAK LAYAK'){txt='Sisa fisik diperkirakan tidak lebih dari 2/3 ukuran asli. Kemungkinan besar tidak diberikan penggantian.';col='var(--bad)'}
+  else if(st.mode===2&&ser&&s2&&ser!==s2){txt='Nomor seri kedua bagian tidak sama. Uang tidak memenuhi syarat sebagai satu lembar.';col='var(--bad)'}
+  else if(!ok){txt='Luas '+(s.k==='LAYAK'?'memenuhi':'mendekati batas')+'. Lengkapi checklist di atas untuk rekomendasi akhir.';col='var(--warn)'}
+  else if(s.k==='BATAS'){txt='Luas berada di zona batas 2/3. Bawa ke loket untuk pengukuran petugas.';col='var(--warn)'}
+  else{txt='Memenuhi syarat pra-asesmen. Silakan reservasi penukaran di PINTAR dan bawa uang ini.';col='var(--ok)'}
+  $('verdict').textContent=txt;$('verdict').style.background=`color-mix(in srgb, ${col} 14%, transparent)`;$('verdict').style.color=col;
+  const sum=summary();
+  $('qr').innerHTML='';try{new QRCode($('qr'),{text:sum,width:132,height:132,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qr').textContent='QR tidak tersedia'}
+}
+function summary(){
+  const c=cur(),s=status(c.pct),now=new Date();const tgl=now.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+  return `PINTAR Smart-Scan | ${rp(st.den)} TE${st.te} | Keutuhan ${fmt(c.pct)}% | ${s.k} | Luas ${fmt(c.area,0)}/${fmt(c.L*65,0)} mm2 | `+c.dims.map(d=>`${fmt(d.len,0)}x${fmt(d.wid,0)}mm`).join('+')+(st.mode===2?` | Seri ${$('s1').value.toUpperCase()||'-'}/${$('s2').value.toUpperCase()||'-'}`:'')+` | ${tgl}`;
+}
+['c1','c2','c3','s1','s2'].forEach(i=>$(i).addEventListener('input',verdict));
+$('adj').oninput=e=>{st.adj=e.target.value/100;$('adjv').textContent=e.target.value+'%';if(st.an&&st.an.ok)render()};
+$('sens').onchange=e=>{st.sens=e.target.value/100;run()};$('sens').oninput=e=>$('sensv').textContent=e.target.value+'%';
+$('flip').onclick=()=>{st.anchorFlip=!st.anchorFlip;draw()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('copied').textContent='Ringkasan disalin.'}catch(e){$('copied').textContent=summary()}};
+chips();
+// ===== PWA: service worker + tombol pasang =====
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW gagal:',err)))}
+let installPrompt=null;const bi=$('btnInstall');
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(!standalone)bi.hidden=false});
+if(isIOS&&!standalone)bi.hidden=false;
+bi.onclick=async()=>{
+  if(installPrompt){installPrompt.prompt();const {outcome}=await installPrompt.userChoice;if(outcome==='accepted')bi.hidden=true;installPrompt=null}
+  else if(isIOS){$('iosHint').hidden=false}
+};
+$('iosClose').onclick=()=>$('iosHint').hidden=true;
+window.addEventListener('appinstalled',()=>{bi.hidden=true});
+}
+</script>
+</body>
+</html>
