@@ -77,7 +77,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .steps li.on{opacity:1}.steps li.on i{background:#fff;color:var(--bi2)}
 .steps li.done{opacity:1}.steps li.done i{background:var(--gold);border-color:var(--gold);color:#1b1400}
 .steps li+li::before{content:"";flex:0 0 14px;height:1.5px;background:#ffffff66;margin-right:2px}
-@media(max-width:600px){.tag{display:none}.steps li span{display:none}.steps{max-width:240px}}
+@media(max-width:600px){.tag{display:none}.inst{width:44px;padding:0;justify-content:center}.inst span{display:none}.brand b{white-space:nowrap}.brand span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.steps li span{display:none}.steps{max-width:240px}}
 </style>
 <header class="hero">
   <div class="bar1">
@@ -85,7 +85,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <div class="brand"><b>PINTAR Smart-Scan</b><span>Pra-asesmen Uang Rupiah Rusak</span></div>
     <div class="hbtn">
       <span class="tag">Prototipe internal</span>
-      <button class="inst" id="btnInstall" hidden><svg class="i"><use href="#i-dl"/></svg>Pasang</button>
+      <button class="inst" id="btnInstall" hidden aria-label="Pasang aplikasi" title="Pasang aplikasi"><svg class="i"><use href="#i-dl"/></svg><span>Pasang</span></button>
       <button class="ib" id="helpTop" aria-label="Panduan" title="Panduan"><svg class="i"><use href="#i-q"/></svg></button>
     </div>
   </div>
@@ -116,11 +116,25 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:13.5px;color:var(--mut);display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 8px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--tint);box-shadow:0 1px 4px #0b1f4026}
 .seg.kond button{flex-direction:column;gap:2px;font-size:12.5px;line-height:1.15;min-height:58px}
+.ibanner{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;position:relative;border:1.5px solid light-dark(#cfe3f7,#1d3a5e);background:linear-gradient(135deg,light-dark(#f3f9ff,#0f2036),var(--card))}
+.ilogo{width:46px;height:46px;border-radius:13px;background:linear-gradient(145deg,var(--bi),var(--navy));color:#fff;display:grid;place-items:center;flex:none}
+.ilogo svg{width:24px;height:24px}
+.itxt{flex:1}.itxt b{display:block;font-size:14.5px}.itxt span{display:block;font-size:12.5px;color:var(--mut);line-height:1.4}
+.ibtn{min-height:44px;flex:none;padding:0 16px;font-size:14px}
+.ix{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;border-radius:8px}
+.ix svg{width:16px;height:16px}
+@media(max-width:420px){.ibanner{flex-wrap:wrap}.itxt{flex:1 1 calc(100% - 70px);padding-right:18px}.ibtn{width:100%}}
 .note{display:flex;gap:10px;align-items:flex-start;background:var(--soft);color:light-dark(#0b3a6b,#b9d8ff);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:14px}
 .note svg{color:var(--tint);margin-top:1px}
 </style>
 <main class="wrap">
 <div class="col">
+  <section class="card ibanner" id="instBanner" hidden aria-label="Pasang aplikasi">
+    <div class="ilogo"><svg class="i"><use href="#i-shd"/></svg></div>
+    <div class="itxt"><b>Pasang aplikasi di HP</b><span>Buka langsung dari layar utama, lebih cepat, dan tetap bisa dipakai tanpa internet.</span></div>
+    <button class="btn p ibtn" id="bannerInstall"><svg class="i"><use href="#i-dl"/></svg>Pasang</button>
+    <button class="ix" id="bannerClose" aria-label="Tutup"><svg class="i"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </section>
   <section class="card" aria-labelledby="t1">
     <div class="ch"><span class="n">1</span><h2 id="t1">Pilih uang</h2></div>
     <div class="lbl" style="margin-top:0">Pecahan</div>
@@ -307,9 +321,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div class="rng"><label for="sens">Sensitivitas deteksi <b id="sensv">100%</b></label><input type="range" id="sens" min="60" max="140" step="5" value="100"><small>Naikkan bila bagian uang tidak terdeteksi, turunkan bila latar ikut terdeteksi.</small></div>
   <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn s" id="flip"><svg class="i"><use href="#i-rot"/></svg>Balik sisi</button><button class="btn p" data-close>Selesai</button></div>
 </div></div>
-<div class="sheet" id="iosHint" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g3">
-  <div class="grab"></div><h3 id="g3">Pasang di iPhone / iPad</h3><p class="sub">Buka halaman ini di Safari, ketuk ikon <b>Bagikan</b> (kotak dengan panah ke atas), lalu pilih <b>Tambah ke Layar Utama</b>.</p>
-  <button class="btn p" style="width:100%" id="iosClose">Mengerti</button>
+<div class="sheet" id="instHelp" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g3">
+  <div class="grab"></div><h3 id="g3">Pasang aplikasi di HP</h3><p class="sub" id="instSub">Ikuti langkah berikut untuk menambahkan PINTAR Smart-Scan ke layar utama.</p>
+  <ol class="tips" id="instSteps"></ol>
+  <button class="btn p" style="width:100%;margin-top:18px" data-close>Mengerti</button>
 </div></div>
 <div class="sheet" id="sheetPre" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g5">
   <div class="grab"></div><h3 id="g5">Sebelum memfoto uang</h3><p class="sub">Agar hasil pengukuran akurat, pastikan kondisi berikut terpenuhi.</p>
@@ -871,19 +886,39 @@ function restart(){
 function askRestart(){if(!st.img){restart();return}openSheet('sheetReset')}
 $('restart').onclick=askRestart;$('doReset').onclick=restart;
 chips();
-// ===== PWA: service worker + tombol pasang =====
+// ===== PWA: service worker + tombol/banner pasang aplikasi =====
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW gagal:',err)))}
-let installPrompt=null;const bi=$('btnInstall');
-const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;if(!standalone)bi.hidden=false});
-if(isIOS&&!standalone)bi.hidden=false;
-bi.onclick=async()=>{
-  if(installPrompt){installPrompt.prompt();const {outcome}=await installPrompt.userChoice;if(outcome==='accepted')bi.hidden=true;installPrompt=null}
-  else if(isIOS){$('iosHint').hidden=false}
-};
-$('iosClose').onclick=()=>$('iosHint').hidden=true;
-window.addEventListener('appinstalled',()=>{bi.hidden=true});
+const ua=navigator.userAgent;
+const isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/android/i.test(ua);
+const inApp=/FBAN|FBAV|Instagram|Line\/|WhatsApp|TikTok|MicroMessenger|; wv\)/i.test(ua);
+const isSamsung=/SamsungBrowser/i.test(ua);
+const installed=()=>['standalone','fullscreen','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches)||navigator.standalone===true||document.referrer.startsWith('android-app://');
+let installPrompt=null;
+const bDismissed=()=>{try{return localStorage.getItem('ss_banner_off')==='1'}catch(e){return false}};
+function instUI(){const show=!installed();$('btnInstall').hidden=!show;$('instBanner').hidden=!show||bDismissed()}
+function instHelp(){
+  let sub='Ikuti langkah berikut untuk menambahkan PINTAR Smart-Scan ke layar utama.',L=[];
+  if(inApp){sub='Browser di dalam aplikasi ini (WhatsApp, Instagram, dll.) tidak bisa memasang aplikasi.';
+    L=[['Buka di browser utama','Ketuk menu ⋮ atau ··· di pojok, lalu pilih “Buka di Chrome” (Android) atau “Buka di Safari” (iPhone).'],['Pasang dari sana','Setelah terbuka di browser utama, ketuk tombol Pasang di halaman ini.']]}
+  else if(isIOS){L=[['Buka di Safari','Pemasangan di iPhone/iPad hanya bisa lewat Safari.'],['Ketuk ikon Bagikan','Ikon kotak dengan panah ke atas di bagian bawah atau atas layar.'],['Pilih “Tambah ke Layar Utama”','Gulir daftar menu bila belum terlihat, lalu ketuk Tambah.']]}
+  else if(isSamsung){L=[['Ketuk menu ☰','Di bagian bawah layar Samsung Internet.'],['Pilih “Tambahkan halaman ke”','Lalu pilih “Layar Utama” (Home screen).']]}
+  else if(isAndroid){L=[['Ketuk menu ⋮','Di pojok kanan atas Chrome.'],['Pilih “Instal aplikasi”','Atau “Tambahkan ke layar utama” bila pilihan instal belum muncul.'],['Ketuk Instal','Ikon PINTAR Smart-Scan akan muncul di layar utama HP.']]}
+  else{sub='Aplikasi ini dirancang untuk HP. Di komputer, Anda juga bisa memasangnya:';L=[['Chrome atau Edge','Klik ikon instal (layar dengan panah) di ujung kanan kolom alamat, atau menu ⋮ → “Instal PINTAR Smart-Scan”.'],['Untuk HP','Buka alamat halaman ini di HP Anda, lalu ketuk tombol Pasang.']]}
+  $('instSub').textContent=sub;
+  $('instSteps').innerHTML=L.map((x,i)=>`<li><i>${i+1}</i><span><b>${x[0]}</b>${x[1]}</span></li>`).join('');
+  $('instHelp').hidden=false;
+}
+async function doInstall(){
+  if(installPrompt){installPrompt.prompt();const {outcome}=await installPrompt.userChoice;installPrompt=null;if(outcome==='accepted')toast('Memasang aplikasi…');return}
+  instHelp();
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;instUI()});
+window.addEventListener('appinstalled',()=>{installPrompt=null;$('btnInstall').hidden=true;$('instBanner').hidden=true;toast('Aplikasi berhasil dipasang')});
+try{matchMedia('(display-mode: standalone)').addEventListener('change',instUI)}catch(e){}
+$('btnInstall').onclick=doInstall;$('bannerInstall').onclick=doInstall;
+$('bannerClose').onclick=()=>{$('instBanner').hidden=true;try{localStorage.setItem('ss_banner_off','1')}catch(e){}};
+instUI();
 }
 </script>
 </body>
