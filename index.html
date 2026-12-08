@@ -115,6 +115,7 @@ button,input,select{font:inherit;color:inherit}
     <div class="chips" id="mode">
       <button class="chip" data-m="1" aria-pressed="true">Satu kesatuan</button>
       <button class="chip" data-m="2" aria-pressed="false">Terbelah 2 bagian</button>
+      <button class="chip" data-m="3" aria-pressed="false">Terbakar sebagian</button>
     </div>
     <div class="row">
       <label class="btn" for="cam" style="text-align:center">Foto dengan kamera</label>
@@ -165,7 +166,7 @@ td{padding:7px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
     <h2>4 · Syarat selain luas</h2>
     <label class="chk"><input type="checkbox" id="c1"><span>Ciri keaslian Rupiah masih dapat dikenali</span></label>
     <label class="chk"><input type="checkbox" id="c2"><span>Kerusakan tidak dilakukan dengan sengaja</span></label>
-    <label class="chk" id="c3w"><input type="checkbox" id="c3"><span>Kedua nomor seri lengkap dan sama</span></label>
+    <label class="chk" id="c3w" hidden><input type="checkbox" id="c3"><span>Kedua nomor seri lengkap dan sama</span></label>
     <div class="serial" id="serials" hidden><input id="s1" placeholder="No. seri bagian 1" aria-label="Nomor seri bagian 1"><input id="s2" placeholder="No. seri bagian 2" aria-label="Nomor seri bagian 2"></div>
     <div class="verdict" id="verdict"></div>
     <div class="qr" style="margin-top:14px"><div id="qr"></div>
@@ -174,7 +175,7 @@ td{padding:7px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:ri
       <p class="small" id="copied"></p></div>
     </div>
   </div>
-  <p class="small">Estimasi berdasarkan foto, bukan keputusan penggantian. Penilaian akhir oleh petugas Bank Indonesia sesuai PBI No. 3 Tahun 2026: uang kertas diganti bila fisiknya lebih besar dari 2/3 ukuran asli.</p>
+  <p class="small">Estimasi berdasarkan foto, bukan keputusan penggantian. Penilaian akhir oleh petugas Bank Indonesia sesuai PBI No. 3 Tahun 2026 Pasal 79: uang kertas yang berlubang, hilang sebagian, robek atau mengerut diganti bila fisiknya lebih besar dari 2/3 ukuran asli, tidak dirusak dengan sengaja, ciri keasliannya dikenali, dan masih satu kesatuan (nomor seri boleh tidak lengkap) atau terpisah dengan kedua nomor seri lengkap dan sama. Uang terbakar sebagian diganti bila keasliannya masih dapat dikenali menurut penelitian BI.</p>
 </section>
 </main>
 
@@ -291,6 +292,7 @@ const SCAN = (() => {
     comps.sort((a, b) => b.n - a.n);
     if (!comps.length || comps[0].n < N * 0.01) return { ok: false, reason: 'Uang tidak terdeteksi. Pastikan latar polos dan kontras, dan uang tidak menyentuh tepi foto.' };
     const keep = comps.filter((c, i) => i < maxPieces && c.n >= comps[0].n * 0.12 && c.n >= N * 0.004);
+    const extra = comps.filter((c, i) => i >= maxPieces && c.n >= comps[0].n * 0.12 && c.n >= N * 0.004).length;
     const ids = new Set(keep.map(c => c.id));
     const mm = new Uint8Array(N); for (let p = 0; p < N; p++) if (ids.has(lab[p])) mm[p] = 1;
     // tutup lubang kecil (bintik), lubang besar dibiarkan (dihitung hilang)
@@ -311,8 +313,24 @@ const SCAN = (() => {
     // area total = semua piksel mask akhir
     let area = 0; for (let p = 0; p < N; p++) area += mm[p];
     // skala px/mm: asumsi minimal satu sisi asli utuh (lebar 65 mm atau panjang penuh)
-    const sumLen = res.reduce((a, q) => a + q.r.len, 0);
-    const maxWid = Math.max(...res.map(q => q.r.wid));
+    // orientasi tiap keping: default sisi panjang = arah panjang uang.
+    // Untuk 2 keping, pilih kombinasi orientasi yang lebarnya seragam dan paling konsisten.
+    let flips = res.map(() => false);
+    if (res.length === 2) {
+      let best = null;
+      for (const f0 of [false, true]) for (const f1 of [false, true]) {
+        const f = [f0, f1];
+        const ws = res.map((q, i) => f[i] ? q.r.len : q.r.wid), ls = res.map((q, i) => f[i] ? q.r.wid : q.r.len);
+        if (Math.min(...ws) / Math.max(...ws) < 0.9) continue;
+        const a = Math.max(...ws) / note.W, b = (ls[0] + ls[1]) / note.L;
+        const score = Math.abs(a - b) / Math.max(a, b);
+        if (!best || score < best.score) best = { score, f };
+      }
+      if (best) flips = best.f;
+    }
+    res.forEach((q, i) => { q.L = flips[i] ? q.r.wid : q.r.len; q.Wd = flips[i] ? q.r.len : q.r.wid; q.flip = flips[i]; });
+    const sumLen = res.reduce((a, q) => a + q.L, 0);
+    const maxWid = Math.max(...res.map(q => q.Wd));
     const sW = maxWid / note.W, sL = sumLen / note.L;
     let s = Math.max(sW, sL), from = sW >= sL ? 'lebar' : 'panjang';
     s *= (opt.scaleAdj || 1);
@@ -324,8 +342,8 @@ const SCAN = (() => {
     return {
       ok: true, bg, threshold: t, mask: mm, pieces: res, areaPx: area, scale: s, scaleFrom: from,
       areaMm2: area / (s * s), fullMm2: note.L * note.W, pct,
-      dims: res.map(q => ({ len: q.r.len / s, wid: q.r.wid / s })),
-      anchor: cA >= cB ? 'min' : 'max', touchesEdge: res.some(q => q.edge)
+      dims: res.map(q => ({ len: q.L / s, wid: q.Wd / s })),
+      anchor: cA >= cB ? 'min' : 'max', touchesEdge: res.some(q => q.edge), extra
     };
   }
   return { analyze, minRect, hull };
@@ -347,7 +365,7 @@ function chips(){
 }
 $('denoms').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;st.den=+b.dataset.d;chips();run()};
 $('emisi').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.te=b.dataset.t;chips();run()};
-$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mode=+b.dataset.m;for(const c of $('mode').children)c.setAttribute('aria-pressed',c===b);$('serials').hidden=st.mode!==2;run()};
+$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mode=+b.dataset.m;for(const c of $('mode').children)c.setAttribute('aria-pressed',c===b);$('serials').hidden=st.mode!==2;$('c3w').hidden=st.mode!==2;run()};
 function load(f){
   if(!f)return;const url=URL.createObjectURL(f);const im=new Image();
   im.onload=()=>{st.img=im;st.adj=1;st.sens=1;st.anchorFlip=false;$('adj').value=100;$('sens').value=100;$('adjv').textContent='100%';$('sensv').textContent='100%';run()};
@@ -368,7 +386,7 @@ function run(){
   setTimeout(()=>{
     try{
       const L=NOTES[st.te][st.den];
-      st.an=SCAN.analyze(x.getImageData(0,0,w,h),{L,W:65},{maxPieces:st.mode,sens:st.sens});
+      st.an=SCAN.analyze(x.getImageData(0,0,w,h),{L,W:65},{maxPieces:st.mode===2?2:1,sens:st.sens});
       st.an.bgImg=x.getImageData(0,0,w,h);
     }catch(err){st.an={ok:false,reason:'Terjadi kesalahan saat memproses foto.'}}
     stage.classList.remove('busy');
@@ -378,7 +396,7 @@ function run(){
 }
 function cur(){ // nilai setelah koreksi skala
   const a=st.an,s=a.scale*st.adj,L=NOTES[st.te][st.den];
-  return {s,L,pct:100*a.areaPx/(L*65*s*s),area:a.areaPx/(s*s),dims:a.pieces.map(p=>({len:p.r.len/s,wid:p.r.wid/s}))};
+  return {s,L,pct:100*a.areaPx/(L*65*s*s),area:a.areaPx/(s*s),dims:a.pieces.map(p=>({len:p.L/s,wid:p.Wd/s}))};
 }
 function draw(){
   const cv=$('cv'),a=st.an,im=st.img;if(!work)return;
@@ -390,7 +408,7 @@ function draw(){
   const lw=Math.max(2,w/320);
   g.lineWidth=lw;g.strokeStyle='#7fb0ff';
   for(const p of a.pieces){g.beginPath();p.r.corners.forEach((c,i)=>i?g.lineTo(...c):g.moveTo(...c));g.closePath();g.stroke()}
-  if(st.mode===1){
+  if(st.mode!==2){
     const c=cur(),r=a.pieces[0].r,Lp=c.L*c.s,Wp=65*c.s;
     let anchor=a.anchor;if(st.anchorFlip)anchor=anchor==='min'?'max':'min';
     const u0=anchor==='min'?r.mnu:r.mxu-Lp,vmid=(r.mnv+r.mxv)/2;
@@ -406,7 +424,10 @@ function status(p){return p>=70?{t:'Kemungkinan layak',c:'var(--ok)',k:'LAYAK'}:
 function render(){
   const a=st.an,c=cur(),s=status(c.pct);
   $('res').classList.add('on');$('chk').classList.add('on');
-  $('pct').textContent=fmt(c.pct)+'%';$('pill').textContent=s.t;$('pill').style.background=s.c;
+  $('pct').textContent=fmt(c.pct)+'%';
+  if(st.mode===3){$('pill').textContent='Tanpa batas 2/3 · diteliti BI';$('pill').style.background='var(--blue)'}
+  else if(st.mode===2&&a.extra>0){$('pill').textContent='Lebih dari 2 bagian';$('pill').style.background='var(--bad)'}
+  else{$('pill').textContent=s.t;$('pill').style.background=s.c}
   $('bar').style.width=Math.min(100,c.pct)+'%';$('bar').style.background=s.c;
   const rows=[['Pecahan',`${rp(st.den)} · TE ${st.te}`],['Ukuran asli',`${c.L} × 65 mm`],['Luas asli',fmt(c.L*65,0)+' mm²'],['Luas fisik terukur',fmt(c.area,0)+' mm²'],
     ...c.dims.map((d,i)=>[c.dims.length>1?`Dimensi bagian ${i+1}`:'Panjang × lebar terukur',`${fmt(d.len)} × ${fmt(d.wid)} mm`]),
@@ -419,6 +440,9 @@ function render(){
     const all=NOTES[st.te],near=Object.keys(all).find(k=>Math.abs(all[k]-c.dims[0].len)<3);
     W.push(`Panjang terukur (${fmt(c.dims[0].len,0)} mm) melebihi ${rp(st.den)} TE ${st.te}.`+(near?` Cocok dengan ${rp(+near)} — periksa pilihan pecahan.`:' Periksa pilihan pecahan atau tahun emisi.'));
   }
+  if(a.extra>0&&st.mode===1)W.push('Terdeteksi lebih dari 1 bagian. Jika uang terpisah menjadi 2 bagian, pilih mode "Terbelah 2 bagian".');
+  if(a.extra>0&&st.mode===2)W.push('Terdeteksi lebih dari 2 bagian. Uang yang tidak satu kesatuan hanya dapat dinilai jika terdiri dari 2 bagian dengan kedua nomor seri lengkap dan sama.');
+  if(st.mode===3)W.push('Uang terbakar sebagian tidak dinilai dengan batas luas 2/3. Persentase di atas hanya informasi; bagian yang hangus gelap bisa tidak terhitung.');
   if(st.mode===2&&a.pieces.length<2)W.push('Hanya 1 bagian terdeteksi. Letakkan kedua bagian berdampingan dengan sedikit jarak.');
   if(st.mode===1&&a.pieces.length===1&&c.pct<99&&a.scaleFrom==='panjang')W.push('Skala diambil dari panjang uang karena lebar terlihat terpotong. Pastikan panjang asli masih utuh.');
   $('warns').innerHTML=W.map(x=>`<p class="warn">${x}</p>`).join('');
@@ -426,16 +450,21 @@ function render(){
 }
 function verdict(){
   if(!st.an||!st.an.ok)return;
-  const c=cur(),s=status(c.pct),ser=st.mode===2?($('s1').value.trim().toUpperCase()):'';
-  const s2=$('s2').value.trim().toUpperCase();
-  let serialOk=$('c3').checked;
-  if(st.mode===2&&ser&&s2){serialOk=ser===s2;$('c3').checked=serialOk}
-  const ok=[$('c1').checked,$('c2').checked,serialOk].every(Boolean);
+  const c=cur(),s=status(c.pct),m=st.mode;
+  const s1=$('s1').value.trim().toUpperCase(),s2=$('s2').value.trim().toUpperCase();
+  if(m===2&&s1&&s2)$('c3').checked=s1===s2;
+  const need=[$('c1').checked,$('c2').checked];if(m===2)need.push($('c3').checked);
+  const ok=need.every(Boolean),many=m!==3&&st.an.extra>0&&m===2;
   let txt,col;
-  if(s.k==='TIDAK LAYAK'){txt='Sisa fisik diperkirakan tidak lebih dari 2/3 ukuran asli. Kemungkinan besar tidak diberikan penggantian.';col='var(--bad)'}
-  else if(st.mode===2&&ser&&s2&&ser!==s2){txt='Nomor seri kedua bagian tidak sama. Uang tidak memenuhi syarat sebagai satu lembar.';col='var(--bad)'}
+  if(m===3){
+    if(!ok){txt='Uang terbakar: lengkapi checklist di atas.';col='var(--warn)'}
+    else{txt='Uang terbakar sebagian diganti bila hasil penelitian Bank Indonesia menyatakan keasliannya masih dapat dikenali, tanpa syarat luas 2/3. Bawa ke kantor BI apa adanya, jangan dibersihkan atau dipisahkan.';col='var(--blue)'}
+  }
+  else if(s.k==='TIDAK LAYAK'){txt='Sisa fisik diperkirakan sama dengan atau kurang dari 2/3 ukuran asli. Kemungkinan besar tidak diberikan penggantian.';col='var(--bad)'}
+  else if(many){txt='Lebih dari 2 bagian terdeteksi. Uang yang terpisah hanya dapat diganti jika terdiri dari 2 bagian dengan kedua nomor seri lengkap dan sama.';col='var(--bad)'}
+  else if(m===2&&s1&&s2&&s1!==s2){txt='Nomor seri kedua bagian tidak sama. Uang tidak memenuhi syarat sebagai satu lembar.';col='var(--bad)'}
   else if(!ok){txt='Luas '+(s.k==='LAYAK'?'memenuhi':'mendekati batas')+'. Lengkapi checklist di atas untuk rekomendasi akhir.';col='var(--warn)'}
-  else if(s.k==='BATAS'){txt='Luas berada di zona batas 2/3. Bawa ke loket untuk pengukuran petugas.';col='var(--warn)'}
+  else if(s.k==='BATAS'){txt=(c.pct>66.67?'Estimasi sedikit di atas 2/3':'Estimasi sedikit di bawah atau tepat 2/3')+' ukuran asli, masih dalam batas kesalahan foto. Bawa ke loket untuk pengukuran petugas.';col='var(--warn)'}
   else{txt='Memenuhi syarat pra-asesmen. Silakan reservasi penukaran di PINTAR dan bawa uang ini.';col='var(--ok)'}
   $('verdict').textContent=txt;$('verdict').style.background=`color-mix(in srgb, ${col} 14%, transparent)`;$('verdict').style.color=col;
   const sum=summary();
@@ -443,7 +472,8 @@ function verdict(){
 }
 function summary(){
   const c=cur(),s=status(c.pct),now=new Date();const tgl=now.toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
-  return `PINTAR Smart-Scan | ${rp(st.den)} TE${st.te} | Keutuhan ${fmt(c.pct)}% | ${s.k} | Luas ${fmt(c.area,0)}/${fmt(c.L*65,0)} mm2 | `+c.dims.map(d=>`${fmt(d.len,0)}x${fmt(d.wid,0)}mm`).join('+')+(st.mode===2?` | Seri ${$('s1').value.toUpperCase()||'-'}/${$('s2').value.toUpperCase()||'-'}`:'')+` | ${tgl}`;
+  const mk=['','Satu kesatuan','Terbelah 2','Terbakar'][st.mode],sk=st.mode===3?'DITELITI BI':s.k;
+  return `PINTAR Smart-Scan | ${rp(st.den)} TE${st.te} | ${mk} | Keutuhan ${fmt(c.pct)}% | ${sk} | Luas ${fmt(c.area,0)}/${fmt(c.L*65,0)} mm2 | `+c.dims.map(d=>`${fmt(d.len,0)}x${fmt(d.wid,0)}mm`).join('+')+(st.mode===2?` | Seri ${$('s1').value.toUpperCase()||'-'}/${$('s2').value.toUpperCase()||'-'}`:'')+` | ${tgl}`;
 }
 ['c1','c2','c3','s1','s2'].forEach(i=>$(i).addEventListener('input',verdict));
 $('adj').oninput=e=>{st.adj=e.target.value/100;$('adjv').textContent=e.target.value+'%';if(st.an&&st.an.ok)render()};
