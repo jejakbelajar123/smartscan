@@ -52,6 +52,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <symbol id="i-split" viewBox="0 0 24 24"><path d="M3 6h7l-2 3 2 3-2 3 2 3H3z"/><path d="M14 6h7v12h-7l2-3-2-3 2-3z"/></symbol>
   <symbol id="i-fire" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.2.3 1.5 1.2 2.7 2.5 2.7z"/></symbol>
   <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-flat" viewBox="0 0 24 24"><path d="M3 17h18"/><rect x="6" y="11" width="12" height="4" rx="1"/><path d="M3 21h18"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
 </svg>
 
@@ -139,9 +141,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   </section>
 
 <style>
+.pre{display:flex;gap:10px;align-items:flex-start;background:light-dark(#fff6e5,#2e2210);color:light-dark(#6b4300,#ffd699);border:1px solid light-dark(#f6deb0,#4a3714);border-radius:12px;padding:10px 12px;font-size:13px;margin:0 0 12px}
+.pre svg{color:var(--warn);margin-top:1px}.pre b{color:light-dark(#4d3000,#ffe2b3)}
 .stage{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#0b1424;display:grid;place-items:center}
 .stage canvas{width:100%;height:100%;object-fit:contain;display:block;touch-action:none;cursor:crosshair}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#d7e3f4;padding:18px;cursor:pointer;
+.empty{position:absolute;inset:0;width:100%;border:0;font:inherit;display:grid;place-items:center;text-align:center;color:#d7e3f4;padding:18px;cursor:pointer;
  background:repeating-radial-gradient(circle at 50% 40%,#ffffff08 0 1px,transparent 1px 14px)}
 .empty svg.ill{width:min(70%,320px);height:auto}
 .empty b{display:block;font-size:16px;margin-top:8px}.empty span{font-size:13px;opacity:.75}
@@ -166,9 +170,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 </style>
   <section class="card" aria-labelledby="t2">
     <div class="ch"><span class="n">2</span><h2 id="t2">Pindai uang</h2><span class="st" id="scanState">Belum ada foto</span></div>
+    <div class="pre"><svg class="i"><use href="#i-warn"/></svg><span><b>Penting sebelum memfoto atau mengunggah:</b> letakkan uang di <b>latar yang rata</b> (meja datar, tidak bergelombang) dan pastikan <b>cahaya stabil</b>, merata, tanpa silau atau bayangan.</span></div>
     <div class="stage" id="stage">
       <canvas id="cv" hidden></canvas>
-      <label class="empty" id="drop" for="cam">
+      <button type="button" class="empty" id="drop">
         <div>
           <svg class="ill" viewBox="0 0 320 170" aria-hidden="true">
             <rect x="6" y="6" width="308" height="158" rx="12" fill="#132139" stroke="#26385a"/>
@@ -183,15 +188,15 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
           <b>Belum ada foto uang</b>
           <span>Ketuk di sini atau tombol Kamera di bawah</span>
         </div>
-      </label>
+      </button>
       <div class="scan">Memindai uang…</div>
     </div>
     <div class="legend" id="legend" hidden><span><i style="background:#2fd0c8"></i>Fisik terdeteksi</span><span><i style="border:2px dashed #c9a227"></i>Ukuran asli</span><span><i style="border:2px solid #7cc4ff"></i>Bingkai ukur</span><span><i style="border:2px dashed #fff;background:#0b1424"></i>Kotak fokus</span></div>
     <div class="fhint" id="focusHint" hidden><svg class="i" style="color:var(--tint)"><use href="#i-info"/></svg><span>Hasil kurang tepat? <b>Geser sudut kotak putih</b> agar hanya berisi uang, atau <b>ketuk uangnya</b>.</span></div>
     <nav class="abar" aria-label="Aksi pindai">
       <button class="ab" id="openGuide"><svg class="i"><use href="#i-book"/></svg>Panduan</button>
-      <label class="ab" for="file" role="button" tabindex="0"><svg class="i"><use href="#i-img"/></svg>Galeri</label>
-      <label class="ab fab" for="cam" role="button" tabindex="0"><span class="ring"><svg class="i"><use href="#i-cam"/></svg></span><span>Kamera</span></label>
+      <button class="ab" id="pickFile"><svg class="i"><use href="#i-img"/></svg>Galeri</button>
+      <button class="ab fab" id="pickCam"><span class="ring"><svg class="i"><use href="#i-cam"/></svg></span><span>Kamera</span></button>
       <button class="ab" id="openAdj" disabled><svg class="i"><use href="#i-sld"/></svg>Koreksi</button>
       <button class="ab" id="resetBox" disabled><svg class="i"><use href="#i-scan"/></svg>Deteksi</button>
     </nav>
@@ -298,6 +303,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .panel .sub{color:var(--mut);font-size:13px;margin:0 0 12px}
 .tips{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .tips li{display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.tips li i svg{width:18px;height:18px}
 .tips li i{flex:none;width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--tint);font-style:normal;font-weight:800;display:grid;place-items:center;font-size:13px}
 .tips b{display:block}
 .rng{display:grid;gap:4px;margin:14px 0}
@@ -312,8 +318,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div class="grab"></div><h3 id="g1">Panduan memfoto uang</h3><p class="sub">Ikuti langkah ini agar hasil pengukuran paling akurat.</p>
   <ol class="tips">
     <li><i>1</i><span><b>Ratakan uang</b>Uang yang terlipat atau kusut diratakan dulu agar luasnya tidak berkurang.</span></li>
-    <li><i>2</i><span><b>Gunakan latar kontras</b>Paling akurat di latar gelap polos. Meja kayu atau kain bermotif tetap bisa dibaca.</span></li>
-    <li><i>3</i><span><b>Foto tegak lurus dari atas</b>Posisikan HP sejajar uang, cahaya merata, hindari lampu tepat di atas uang (silau).</span></li>
+    <li><i>2</i><span><b>Latar rata dan kontras</b>Letakkan di permukaan yang rata (meja datar). Paling akurat di latar gelap polos; meja kayu atau kain bermotif tetap bisa dibaca asal rata.</span></li>
+    <li><i>3</i><span><b>Cahaya stabil, foto dari atas</b>Cahaya merata dan tidak berkedip, tanpa silau atau bayangan. Posisikan HP sejajar uang.</span></li>
     <li><i>4</i><span><b>Jauhkan benda lain</b>Uang jangan menempel benda lain dan jangan menyentuh tepi foto.</span></li>
     <li><i>5</i><span><b>Uang terbelah 2</b>Pilih kondisi “Terbelah 2”, letakkan kedua bagian berdampingan dengan sedikit jarak.</span></li>
     <li><i>6</i><span><b>Koreksi bila perlu</b>Geser sudut kotak putih atau ketuk uangnya. Tombol Deteksi mengembalikan deteksi otomatis. Tombol Mulai ulang menghapus semua dan kembali ke awal.</span></li>
@@ -329,6 +335,16 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="sheet" id="iosHint" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g3">
   <div class="grab"></div><h3 id="g3">Pasang di iPhone / iPad</h3><p class="sub">Buka halaman ini di Safari, ketuk ikon <b>Bagikan</b> (kotak dengan panah ke atas), lalu pilih <b>Tambah ke Layar Utama</b>.</p>
   <button class="btn p" style="width:100%" id="iosClose">Mengerti</button>
+</div></div>
+<div class="sheet" id="sheetPre" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g5">
+  <div class="grab"></div><h3 id="g5">Sebelum memfoto uang</h3><p class="sub">Agar hasil pengukuran akurat, pastikan kondisi berikut terpenuhi.</p>
+  <ul class="tips">
+    <li><i><svg class="i"><use href="#i-flat"/></svg></i><span><b>Latar yang rata</b>Letakkan uang di permukaan datar dan rata seperti meja, bukan di kasur, pangkuan, atau kain yang bergelombang. Latar gelap polos paling akurat.</span></li>
+    <li><i><svg class="i"><use href="#i-sun"/></svg></i><span><b>Cahaya yang stabil</b>Cahaya merata dan tidak berkedip. Hindari lampu tepat di atas uang (silau), bayangan tangan atau HP, dan tempat yang terlalu gelap.</span></li>
+    <li><i><svg class="i"><use href="#i-note"/></svg></i><span><b>Uang diratakan, foto dari atas</b>Ratakan lipatan, posisikan HP sejajar uang, dan beri jarak dari tepi foto.</span></li>
+  </ul>
+  <label class="tg" style="border:0;padding:14px 0 4px"><span>Jangan tampilkan lagi</span><input type="checkbox" id="preSkip"></label>
+  <div class="btns" style="grid-template-columns:1fr 1.4fr"><button class="btn o" data-close>Batal</button><button class="btn p" id="preGo"><svg class="i"><use href="#i-cam"/></svg><span id="preGoT">Buka kamera</span></button></div>
 </div></div>
 <div class="sheet" id="sheetReset" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g4">
   <div class="grab"></div><h3 id="g4">Mulai ulang dari awal?</h3><p class="sub">Foto, hasil pengukuran, syarat yang sudah diisi, dan pilihan pecahan akan dihapus. Tindakan ini tidak bisa dibatalkan.</p>
@@ -661,7 +677,16 @@ document.addEventListener('click',e=>{const s=e.target.closest('.sheet');if(!s)r
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sheet').forEach(s=>s.hidden=true)});
 $('openGuide').onclick=()=>openSheet('sheetGuide');$('helpTop').onclick=()=>openSheet('sheetGuide');
 $('openAdj').onclick=()=>{openSheet('sheetAdj');if(matchMedia('(max-width:900px)').matches)$('stage').scrollIntoView({behavior:'smooth',block:'start'})};
-for(const l of document.querySelectorAll('label.ab'))l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.click()}});
+// pengingat latar rata & cahaya stabil sebelum kamera/galeri dibuka
+let preTarget='cam';
+const preOff=()=>{try{return localStorage.getItem('ss_pre_off')==='1'}catch(e){return false}};
+function pick(t){
+  if(preOff()){$(t).click();return}
+  preTarget=t;$('preGoT').textContent=t==='cam'?'Buka kamera':'Pilih foto';
+  $('preGo').querySelector('use').setAttribute('href',t==='cam'?'#i-cam':'#i-img');openSheet('sheetPre');
+}
+$('pickCam').onclick=()=>pick('cam');$('pickFile').onclick=()=>pick('file');$('drop').onclick=()=>pick('cam');
+$('preGo').onclick=()=>{if($('preSkip').checked){try{localStorage.setItem('ss_pre_off','1')}catch(e){}}$('sheetPre').hidden=true;$(preTarget).click()};
 function load(f){
   if(!f)return;const url=URL.createObjectURL(f);const im=new Image();
   im.onload=()=>{st.img=im;st.adj=1;st.sens=1;st.anchorFlip=false;st.box=null;st.seed=null;st.fresh=true;
