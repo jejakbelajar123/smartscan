@@ -8,7 +8,6 @@ Alat pra-asesmen keutuhan uang Rupiah kertas rusak. Semua proses di browser, tan
 | index.html | Alat utama (UI + mesin ukur) |
 | manifest.json | Identitas aplikasi agar bisa dipasang |
 | sw.js | Service worker: cache & mode offline |
-| qrcode.min.js | Library QR (lokal, agar jalan offline) |
 | icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png | Ikon aplikasi |
 
 ## Deploy ke GitHub Pages

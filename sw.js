@@ -1,11 +1,10 @@
 // PINTAR Smart-Scan — service worker
 // Naikkan nomor versi setiap kali file di repo diubah agar HP pengguna mengambil versi baru.
-const CACHE_NAME = 'smartscan-v4';
+const CACHE_NAME = 'smartscan-v5';
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './qrcode.min.js',
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',

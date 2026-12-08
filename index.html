@@ -45,13 +45,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
-  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
   <symbol id="i-shd" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
   <symbol id="i-split" viewBox="0 0 24 24"><path d="M3 6h7l-2 3 2 3-2 3 2 3H3z"/><path d="M14 6h7v12h-7l2-3-2-3 2-3z"/></symbol>
   <symbol id="i-fire" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.2.3 1.5 1.2 2.7 2.5 2.7z"/></symbol>
-  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-flat" viewBox="0 0 24 24"><path d="M3 17h18"/><rect x="6" y="11" width="12" height="4" rx="1"/><path d="M3 21h18"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
@@ -89,7 +86,6 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <div class="hbtn">
       <span class="tag">Prototipe internal</span>
       <button class="inst" id="btnInstall" hidden><svg class="i"><use href="#i-dl"/></svg>Pasang</button>
-      <button class="ib" id="restartTop" aria-label="Mulai ulang dari awal" title="Mulai ulang"><svg class="i"><use href="#i-rot"/></svg></button>
       <button class="ib" id="helpTop" aria-label="Panduan" title="Panduan"><svg class="i"><use href="#i-q"/></svg></button>
     </div>
   </div>
@@ -199,7 +195,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <button class="ab" id="pickFile"><svg class="i"><use href="#i-img"/></svg>Galeri</button>
       <button class="ab fab" id="pickCam"><span class="ring"><svg class="i"><use href="#i-cam"/></svg></span><span>Kamera</span></button>
       <button class="ab" id="openAdj" disabled><svg class="i"><use href="#i-sld"/></svg>Koreksi</button>
-      <button class="ab" id="resetBox" disabled><svg class="i"><use href="#i-scan"/></svg>Deteksi</button>
+      <button class="ab" id="restart"><svg class="i"><use href="#i-rot"/></svg>Mulai ulang</button>
     </nav>
     <input type="file" id="cam" accept="image/*" capture="environment" hidden>
     <input type="file" id="file" accept="image/*" hidden>
@@ -230,6 +226,16 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .warns{display:grid;gap:8px;margin-top:12px}
 .wb{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:13px;background:light-dark(#fff6e5,#2e2210);color:light-dark(#7a4a00,#ffcf85)}
 .wb svg{color:var(--warn);margin-top:1px}
+.verdict{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px;padding:12px 14px;border-radius:14px;font-weight:600;font-size:13.5px}
+.btn{min-height:50px;border-radius:14px;border:0;font-weight:800;font-size:14.5px;display:flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;padding:0 14px}
+.btn.p{background:linear-gradient(135deg,var(--bi),var(--bi2));color:#fff;box-shadow:0 6px 16px #0072c640}
+.btn.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.d{background:var(--bad);color:#fff}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin-top:16px}
+.tg{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;font-size:14px}.tg span{flex:1}
+.tg input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.tg input:checked{background:var(--tint)}.tg input:checked::after{transform:translateX(20px)}
 .blank{padding:34px 18px;text-align:center;color:var(--mut)}
 .blank svg{width:44px;height:44px;color:var(--line);margin-bottom:8px;stroke-width:1.5}
 .blank b{display:block;color:var(--ink);font-size:15px}
@@ -247,47 +253,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
         <div class="meter"><div id="bar"></div><i class="th"><span>batas 2/3</span></i></div>
       </div>
       <div class="rbody">
+        <div class="verdict" id="verdict"></div>
         <div class="rows" id="tbl"></div>
         <div class="warns" id="warns"></div>
         <div class="ref"><span>No. referensi <b id="refno">–</b></span><span id="reftime"></span></div>
       </div>
     </div>
-  </section>
-
-<style>
-.tg{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
-.tg:last-of-type{border-bottom:0}
-.tg span{flex:1}
-.tg input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
-.tg input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
-.tg input:checked{background:var(--tint)}.tg input:checked::after{transform:translateX(20px)}
-.serial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:2px 0 8px}
-.serial input{min-height:46px;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:transparent;text-transform:uppercase}
-.verdict{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:14px;font-weight:600;font-size:14px}
-.qrw{display:flex;gap:14px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
-#qr{background:#fff;padding:8px;border-radius:12px;line-height:0;border:1px solid var(--line)}
-.qrt{flex:1 1 170px;font-size:12.5px;color:var(--mut)}
-.qrt b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
-.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin-top:16px}
-.btn{min-height:50px;border-radius:14px;border:0;font-weight:800;font-size:14.5px;display:flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;padding:0 14px}
-.btn.p{background:linear-gradient(135deg,var(--bi),var(--bi2));color:#fff;box-shadow:0 6px 16px #0072c640}
-.btn.s{background:var(--soft);color:var(--tint)}
-.btn.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.btn.d{background:var(--bad);color:#fff}
-</style>
-  <section class="card" id="chk" hidden aria-labelledby="t4">
-    <div class="ch"><span class="n">3</span><h2 id="t4">Syarat lainnya</h2></div>
-    <label class="tg"><span>Ciri keaslian Rupiah masih dapat dikenali</span><input type="checkbox" id="c1"></label>
-    <label class="tg"><span>Kerusakan tidak dilakukan dengan sengaja</span><input type="checkbox" id="c2"></label>
-    <label class="tg" id="c3w" hidden><span>Kedua nomor seri lengkap dan sama</span><input type="checkbox" id="c3"></label>
-    <div class="serial" id="serials" hidden><input id="s1" placeholder="No. seri bagian 1" aria-label="Nomor seri bagian 1"><input id="s2" placeholder="No. seri bagian 2" aria-label="Nomor seri bagian 2"></div>
-    <div class="verdict" id="verdict"></div>
-    <div class="qrw"><div id="qr"></div><div class="qrt"><b>QR ringkasan hasil</b>Tunjukkan ke petugas loket untuk dibaca. Bukan tiket reservasi.</div></div>
-    <div class="btns">
-      <button class="btn s" id="copy"><svg class="i"><use href="#i-copy"/></svg>Salin</button>
-      <a class="btn p" href="https://pintar.bi.go.id" target="_blank" rel="noopener"><svg class="i"><use href="#i-cal"/></svg>Reservasi PINTAR</a>
-    </div>
-    <button class="btn o" id="restart" style="width:100%;margin-top:10px"><svg class="i"><use href="#i-rot"/></svg>Mulai ulang · pindai uang lain</button>
   </section>
   <p style="font-size:12px;color:var(--mut);margin:0 4px">Estimasi berdasarkan foto, bukan keputusan penggantian. Penilaian akhir oleh petugas Bank Indonesia sesuai PBI No. 3 Tahun 2026 Pasal 79: uang kertas yang berlubang, hilang sebagian, robek atau mengerut diganti bila fisiknya lebih besar dari 2/3 ukuran asli, tidak dirusak dengan sengaja, ciri keasliannya dikenali, dan masih satu kesatuan (nomor seri boleh tidak lengkap) atau terpisah dengan kedua nomor seri lengkap dan sama. Uang terbakar sebagian diganti bila keasliannya masih dapat dikenali menurut penelitian BI.</p>
 </div>
@@ -326,7 +297,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <li><i>3</i><span><b>Cahaya stabil, foto dari atas</b>Cahaya merata dan tidak berkedip, tanpa silau atau bayangan. Posisikan HP sejajar uang.</span></li>
     <li><i>4</i><span><b>Jauhkan benda lain</b>Uang jangan menempel benda lain dan jangan menyentuh tepi foto.</span></li>
     <li><i>5</i><span><b>Uang terbelah 2</b>Pilih kondisi “Terbelah 2”, letakkan kedua bagian berdampingan dengan sedikit jarak.</span></li>
-    <li><i>6</i><span><b>Koreksi bila perlu</b>Geser sudut kotak putih atau ketuk uangnya. Tombol Deteksi mengembalikan deteksi otomatis. Tombol Mulai ulang menghapus semua dan kembali ke awal.</span></li>
+    <li><i>6</i><span><b>Koreksi bila perlu</b>Geser sudut kotak putih atau ketuk uangnya. Tombol Mulai ulang menghapus semua dan kembali ke awal.</span></li>
   </ol>
   <button class="btn p" style="width:100%;margin-top:18px" data-close>Mengerti</button>
 </div></div>
@@ -351,13 +322,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <div class="btns" style="grid-template-columns:1fr 1.4fr"><button class="btn o" data-close>Batal</button><button class="btn p" id="preGo"><svg class="i"><use href="#i-cam"/></svg><span id="preGoT">Buka kamera</span></button></div>
 </div></div>
 <div class="sheet" id="sheetReset" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g4">
-  <div class="grab"></div><h3 id="g4">Mulai ulang dari awal?</h3><p class="sub">Foto, hasil pengukuran, syarat yang sudah diisi, dan pilihan pecahan akan dihapus. Tindakan ini tidak bisa dibatalkan.</p>
+  <div class="grab"></div><h3 id="g4">Mulai ulang dari awal?</h3><p class="sub">Foto, hasil pengukuran, dan pilihan pecahan akan dihapus. Tindakan ini tidak bisa dibatalkan.</p>
   <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn o" data-close>Batal</button><button class="btn d" id="doReset"><svg class="i"><use href="#i-rot"/></svg>Mulai ulang</button></div>
 </div></div>
 <button class="seeres" id="seeRes" hidden><svg class="i" id="seeIco"><use href="#i-ok"/></svg><span id="seeTxt">Lihat hasil</span><svg class="i" style="width:18px;height:18px"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
 <div class="toast" id="toast" hidden></div>
 
-<script src="./qrcode.min.js"></script>
 <script>
 // Inti analisis citra PINTAR Smart-Scan (tanpa DOM, bisa diuji di Node)
 const SCAN = (() => {
@@ -673,7 +643,7 @@ function chips(){
 }
 $('denoms').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;st.den=+b.dataset.d;chips();run()};
 $('emisi').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.te=b.dataset.t;chips();run()};
-$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mode=+b.dataset.m;for(const c of $('mode').children)c.setAttribute('aria-pressed',c===b);$('serials').hidden=st.mode!==2;$('c3w').hidden=st.mode!==2;run()};
+$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mode=+b.dataset.m;for(const c of $('mode').children)c.setAttribute('aria-pressed',c===b);run()};
 function steps(n){for(const li of $('steps').children){const s=+li.dataset.s;li.className=s<n?'done':s===n?'on':''}}
 function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2200)}
 // lembar bawah (bottom sheet)
@@ -706,7 +676,7 @@ const stage=$('stage');
 stage.ondragover=e=>e.preventDefault();stage.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};
 function alertBox(msg){
   $('seeRes').hidden=true;
-  $('blank').hidden=true;$('res').hidden=false;$('chk').hidden=true;
+  $('blank').hidden=true;$('res').hidden=false;$('verdict').innerHTML='';
   $('sico').innerHTML=ico('x');$('sico').style.background='var(--bad)';$('pill').textContent='Pemindaian gagal';$('rsub').textContent='';
   $('pct').textContent='–';$('bar').style.width='0';$('tbl').innerHTML='';$('warns').innerHTML=`<div class="wb">${ico('warn')}<span>${esc(msg)}</span></div>`;
   $('scanState').textContent='Perlu foto ulang';steps(2);
@@ -719,7 +689,7 @@ function prep(){ // perkecil foto sekali saja
   pix=x.getImageData(0,0,w,h);
   const sw=Math.round(w/2),sh=Math.round(h/2),sc=document.createElement('canvas');sc.width=sw;sc.height=sh;const sx=sc.getContext('2d',{willReadFrequently:true});sx.drawImage(work,0,0,sw,sh);
   pixS=sx.getImageData(0,0,sw,sh);
-  $('drop').hidden=true;$('cv').hidden=false;$('legend').hidden=false;$('focusHint').hidden=false;$('openAdj').disabled=false;$('resetBox').disabled=false;
+  $('drop').hidden=true;$('cv').hidden=false;$('legend').hidden=false;$('focusHint').hidden=false;$('openAdj').disabled=false;
   const ar=Math.max(0.6,Math.min(1.9,w/h));stage.style.aspectRatio=`${ar}`; // potret tampil tegak, lanskap tetap lebar
   requestAnimationFrame(()=>setTimeout(centerPhoto,60));
 }
@@ -824,22 +794,19 @@ function endDrag(){
   run();
 }
 cvEl.addEventListener('pointerup',endDrag);cvEl.addEventListener('pointercancel',()=>{drag=null;draw()});
-$('resetBox').onclick=()=>{if(!st.img)return;st.box=null;st.seed=null;run();toast('Deteksi otomatis diulang')};
 function status(p){return p>=70?{t:'Kemungkinan Layak Ditukar',c:'var(--ok)',k:'LAYAK',i:'ok'}:p>66.67-3.67?{t:'Zona Batas — Perlu Cek Petugas',c:'var(--warn)',k:'BATAS',i:'warn'}:{t:'Kemungkinan Tidak Layak',c:'var(--bad)',k:'TIDAK LAYAK',i:'x'}}
 function head(){ // status utama struk
   const a=st.an,c=cur(),s=status(c.pct),q=a.quality||{};
   if(st.mode!==3&&(q.ar>4||c.pct<30))return {t:'Periksa Foto',c:'var(--mut)',i:'warn'};
   if(st.mode===3)return {t:'Diteliti Bank Indonesia',c:'var(--bi)',i:'info'};
   if(st.mode===2&&a.extra>0)return {t:'Lebih dari 2 Bagian',c:'var(--bad)',i:'x'};
-  const s1=$('s1').value.trim().toUpperCase(),s2=$('s2').value.trim().toUpperCase();
-  if(st.mode===2&&s1&&s2&&s1!==s2&&s.k!=='TIDAK LAYAK')return {t:'Nomor Seri Tidak Sama',c:'var(--bad)',i:'x'};
   return s;
 }
 function setHead(){const hd=head();$('sico').innerHTML=ico(hd.i);$('sico').style.background=hd.c;$('pill').textContent=hd.t;
   $('seeIco').querySelector('use').setAttribute('href','#i-'+hd.i);$('seeRes').style.background=hd.c;$('seeTxt').textContent='Lihat hasil · '+fmt(cur().pct)+'%';seeRes()}
 function render(){
   const a=st.an,c=cur(),s=status(c.pct);
-  $('blank').hidden=true;$('res').hidden=false;$('chk').hidden=false;
+  $('blank').hidden=true;$('res').hidden=false;
   setHead();
   $('rsub').textContent=`${rp(st.den)} · TE ${st.te} · ${['','Satu kesatuan','Terbelah 2 bagian','Terbakar sebagian'][st.mode]}`;
   $('pct').textContent=fmt(c.pct)+'%';
@@ -850,7 +817,7 @@ function render(){
   $('tbl').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   const W=[];const L=c.L;
   const q=a.quality||{},odd=q.ar>4||(c.pct<30&&st.mode!==3);
-  if(odd)W.push('Hasil tidak wajar: yang terukur mungkin bukan uang. Pastikan kotak fokus mencakup seluruh uang dengan sedikit ruang di sekelilingnya, ketuk uangnya, atau tekan Deteksi.');
+  if(odd)W.push('Hasil tidak wajar: yang terukur mungkin bukan uang. Pastikan kotak fokus mencakup seluruh uang dengan sedikit ruang di sekelilingnya, ketuk uangnya, atau tekan Mulai ulang lalu foto kembali.');
   if(a.touchesEdge)W.push('Uang menyentuh tepi kotak fokus atau tepi foto. Perbesar kotak, atau foto ulang dengan jarak dari tepi, agar luas tidak terpotong.');
   if(q.rect<0.82&&st.mode!==3)W.push('Bentuk yang terdeteksi tidak seperti lembaran uang, mungkin menempel benda lain atau bayangan. Jauhkan benda lain dari uang, atur kotak fokus, atau ketuk uangnya.');
   if(q.over>0.04)W.push('Ada pantulan cahaya (silau) di foto. Hindari lampu tepat di atas uang atau miringkan sedikit sumber cahaya.');
@@ -871,56 +838,38 @@ function render(){
   $('scanState').textContent='Selesai dipindai';steps(3);
   draw();verdict();
 }
-function verdict(){
+function verdict(){ // rekomendasi singkat; keaslian, kesengajaan & nomor seri diperiksa petugas
   if(!st.an||!st.an.ok)return;
-  const c=cur(),s=status(c.pct),m=st.mode;
-  const s1=$('s1').value.trim().toUpperCase(),s2=$('s2').value.trim().toUpperCase();
-  if(m===2&&s1&&s2)$('c3').checked=s1===s2;
-  const need=[$('c1').checked,$('c2').checked];if(m===2)need.push($('c3').checked);
-  const ok=need.every(Boolean),many=m===2&&st.an.extra>0;
+  const c=cur(),s=status(c.pct),m=st.mode,qq=st.an.quality||{};
+  const cek=m===2?'Petugas tetap memeriksa ciri keaslian, kerusakan tidak disengaja, serta kedua nomor seri yang harus lengkap dan sama.':'Petugas tetap memeriksa ciri keaslian dan memastikan kerusakan tidak disengaja.';
   let txt,col,ic='info';
-  const qq=st.an.quality||{};
-  if(m!==3&&(qq.ar>4||c.pct<30)){txt='Hasil belum bisa dipakai. Atur kotak fokus agar seluruh uang masuk, atau foto ulang dengan latar yang lebih polos.';col='var(--mut)';ic='warn'}
-  else if(m===3){
-    if(!ok){txt='Uang terbakar: lengkapi syarat di atas.';col='var(--warn)';ic='warn'}
-    else{txt='Uang terbakar sebagian diganti bila hasil penelitian Bank Indonesia menyatakan keasliannya masih dapat dikenali, tanpa syarat luas 2/3. Bawa ke kantor BI apa adanya, jangan dibersihkan atau dipisahkan.';col='var(--tint)'}
-  }
+  if(m!==3&&(qq.ar>4||c.pct<30)){txt='Hasil belum bisa dipakai. Atur kotak fokus agar seluruh uang masuk, atau foto ulang dengan latar yang rata dan cahaya stabil.';col='var(--mut)';ic='warn'}
+  else if(m===3){txt='Uang terbakar sebagian diganti bila hasil penelitian Bank Indonesia menyatakan keasliannya masih dapat dikenali, tanpa syarat luas 2/3. Bawa ke kantor BI apa adanya.';col='var(--tint)'}
   else if(s.k==='TIDAK LAYAK'){txt='Sisa fisik diperkirakan sama dengan atau kurang dari 2/3 ukuran asli. Kemungkinan besar tidak diberikan penggantian.';col='var(--bad)';ic='x'}
-  else if(many){txt='Lebih dari 2 bagian terdeteksi. Uang yang terpisah hanya dapat diganti jika terdiri dari 2 bagian dengan kedua nomor seri lengkap dan sama.';col='var(--bad)';ic='x'}
-  else if(m===2&&s1&&s2&&s1!==s2){txt='Nomor seri kedua bagian tidak sama. Uang tidak memenuhi syarat sebagai satu lembar.';col='var(--bad)';ic='x'}
-  else if(!ok){txt='Luas '+(s.k==='LAYAK'?'memenuhi':'mendekati batas')+'. Aktifkan syarat di atas yang sesuai untuk rekomendasi akhir.';col='var(--warn)';ic='warn'}
-  else if(s.k==='BATAS'){txt=(c.pct>66.67?'Estimasi sedikit di atas 2/3':'Estimasi sedikit di bawah atau tepat 2/3')+' ukuran asli, masih dalam batas kesalahan foto. Bawa ke loket untuk pengukuran petugas.';col='var(--warn)';ic='warn'}
-  else{txt='Memenuhi syarat pra-asesmen. Silakan reservasi penukaran di PINTAR dan bawa uang ini.';col='var(--ok)';ic='ok'}
+  else if(m===2&&st.an.extra>0){txt='Lebih dari 2 bagian terdeteksi. Uang yang terpisah hanya dapat diganti jika terdiri dari 2 bagian dengan kedua nomor seri lengkap dan sama.';col='var(--bad)';ic='x'}
+  else if(s.k==='BATAS'){txt=(c.pct>66.67?'Estimasi sedikit di atas 2/3':'Estimasi sedikit di bawah atau tepat 2/3')+' ukuran asli, masih dalam batas kesalahan foto. Bawa ke loket untuk diukur petugas. '+cek;col='var(--warn)';ic='warn'}
+  else{txt='Luas fisik memenuhi syarat lebih dari 2/3. '+cek;col='var(--ok)';ic='ok'}
   setHead();
-  $('verdict').innerHTML=ico(ic)+`<span>${txt}</span>`;$('verdict').style.background=`color-mix(in srgb, ${col} 13%, transparent)`;$('verdict').style.color=col;
-  $('qr').innerHTML='';try{new QRCode($('qr'),{text:summary(),width:120,height:120,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('qr').textContent='QR tidak tersedia'}
+  $('verdict').innerHTML=ico(ic)+`<span>${txt}</span>`;$('verdict').style.background=`color-mix(in srgb, ${col} 12%, transparent)`;$('verdict').style.color=col;
 }
-function summary(){
-  const c=cur(),s=status(c.pct);
-  const mk=['','Satu kesatuan','Terbelah 2','Terbakar'][st.mode],sk=st.mode===3?'DITELITI BI':s.k;
-  return `PINTAR Smart-Scan | Ref ${st.ref} | ${rp(st.den)} TE${st.te} | ${mk} | Keutuhan ${fmt(c.pct)}% | ${sk} | Luas ${fmt(c.area,0)}/${fmt(c.L*65,0)} mm2 | `+c.dims.map(d=>`${fmt(d.len,0)}x${fmt(d.wid,0)}mm`).join('+')+(st.mode===2?` | Seri ${$('s1').value.toUpperCase()||'-'}/${$('s2').value.toUpperCase()||'-'}`:'')+` | ${st.time}`;
-}
-['c1','c2','c3','s1','s2'].forEach(i=>$(i).addEventListener('input',verdict));
 $('adj').oninput=e=>{st.adj=e.target.value/100;$('adjv').textContent=e.target.value+'%';if(st.an&&st.an.ok)render()};
 $('sens').onchange=e=>{st.sens=e.target.value/100;run()};$('sens').oninput=e=>$('sensv').textContent=e.target.value+'%';
 $('flip').onclick=()=>{st.anchorFlip=!st.anchorFlip;draw()};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());toast('Ringkasan hasil disalin')}catch(e){toast('Gagal menyalin, coba lagi')}};
 // ----- mulai ulang dari awal -----
 function restart(){
   st.gen++;Object.assign(st,{den:100000,te:'2022',mode:1,img:null,an:null,adj:1,sens:1,anchorFlip:false,box:null,seed:null,ref:'',time:'',fresh:false});
   work=pix=pixS=null;drag=null;stage.classList.remove('busy');
   const cv=$('cv');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);cv.hidden=true;
-  $('drop').hidden=false;stage.style.aspectRatio='';$('seeRes').hidden=true;$('legend').hidden=true;$('focusHint').hidden=true;$('openAdj').disabled=true;$('resetBox').disabled=true;$('scanState').textContent='Belum ada foto';
-  $('res').hidden=true;$('blank').hidden=false;$('chk').hidden=true;$('warns').innerHTML='';$('tbl').innerHTML='';$('verdict').innerHTML='';$('qr').innerHTML='';
-  for(const i of ['c1','c2','c3'])$(i).checked=false;for(const i of ['s1','s2','file','cam'])$(i).value='';
-  $('serials').hidden=true;$('c3w').hidden=true;
+  $('drop').hidden=false;stage.style.aspectRatio='';$('seeRes').hidden=true;$('legend').hidden=true;$('focusHint').hidden=true;$('openAdj').disabled=true;$('scanState').textContent='Belum ada foto';
+  $('res').hidden=true;$('blank').hidden=false;$('warns').innerHTML='';$('tbl').innerHTML='';$('verdict').innerHTML='';
+  for(const i of ['file','cam'])$(i).value='';
   for(const c of $('mode').children)c.setAttribute('aria-pressed',c.dataset.m==='1');
   $('adj').value=100;$('sens').value=100;$('adjv').textContent='100%';$('sensv').textContent='100%';
   document.querySelectorAll('.sheet').forEach(x=>x.hidden=true);
   chips();steps(2);window.scrollTo({top:0,behavior:'smooth'});toast('Siap memindai uang baru');
 }
 function askRestart(){if(!st.img){restart();return}openSheet('sheetReset')}
-$('restartTop').onclick=askRestart;$('restart').onclick=askRestart;$('doReset').onclick=restart;
+$('restart').onclick=askRestart;$('doReset').onclick=restart;
 chips();
 // ===== PWA: service worker + tombol pasang =====
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW gagal:',err)))}
