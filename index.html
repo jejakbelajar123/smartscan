@@ -58,6 +58,8 @@ button,input,select{font:inherit;color:inherit}
 .scanline{position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);box-shadow:0 0 18px var(--gold);top:0;display:none;animation:sweep 1s ease-in-out infinite alternate}
 .busy .scanline{display:block}@keyframes sweep{to{top:calc(100% - 3px)}}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.fhint{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mut)}.fhint span{flex:1 1 220px}.fhint b{color:var(--ink)}.fhint .btn{flex:0 0 auto;min-height:44px}
+.stage canvas{touch-action:none;cursor:crosshair}
 .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .tips{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;font-size:14px;color:var(--mut)}
 .tips li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.tips b{color:var(--ink);display:block;font-size:14px}
@@ -85,11 +87,12 @@ button,input,select{font:inherit;color:inherit}
     </label>
     <div class="scanline"></div>
   </div>
-  <div class="legend" id="legend" hidden><span><i style="background:#2fd0c8aa"></i>Fisik uang terdeteksi</span><span><i style="border:2px dashed #c9962b"></i>Ukuran asli pecahan</span><span><i style="border:2px solid #7fb0ff"></i>Bingkai ukur keping</span></div>
+  <div class="legend" id="legend" hidden><span><i style="background:#2fd0c8aa"></i>Fisik uang terdeteksi</span><span><i style="border:2px dashed #c9962b"></i>Ukuran asli pecahan</span><span><i style="border:2px solid #7fb0ff"></i>Bingkai ukur keping</span><span><i style="border:2px dashed #fff;background:#0c2f5c"></i>Kotak fokus</span></div>
+  <div class="fhint" id="focusHint" hidden><span>Hasil salah? <b>Geser sudut kotak putih</b> agar hanya berisi uang, atau <b>ketuk uangnya</b>.</span><button class="btn alt" id="resetBox">Deteksi ulang</button></div>
   <ul class="tips">
-    <li><b>Latar gelap & polos</b>Meja hitam atau kain gelap. Tanda air yang pucat bisa hilang di latar putih.</li>
+    <li><b>Latar kontras</b>Paling akurat di latar gelap polos. Meja kayu atau kain bermotif tetap bisa dibaca.</li>
     <li><b>Ratakan uang</b>Uang yang terlipat atau kusut diratakan dulu agar luasnya tidak berkurang.</li>
-    <li><b>Beri jarak dari tepi</b>Uang tidak boleh menyentuh tepi foto.</li>
+    <li><b>Jauhkan benda lain</b>Uang jangan menempel benda lain dan jangan menyentuh tepi foto.</li>
   </ul>
 </section>
 
@@ -203,16 +206,17 @@ const SCAN = (() => {
     }
     return t;
   }
-  function morph(m, w, h, r, dilate) {
+  function morph(m, w, h, r, dilate, b) { // b: batas kotak {x0,y0,x1,y1} agar cepat
+    const X0 = b ? b.x0 : 0, Y0 = b ? b.y0 : 0, X1 = b ? b.x1 : w, Y1 = b ? b.y1 : h;
     const tmp = new Uint8Array(m.length), out = new Uint8Array(m.length);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
       let v = dilate ? 0 : 1;
-      for (let k = -r; k <= r; k++) { const xx = x + k; const s = xx < 0 || xx >= w ? 0 : m[y * w + xx]; if (dilate ? s : !s) { v = dilate ? 1 : 0; break; } }
+      for (let k = -r; k <= r; k++) { const xx = x + k; const s = xx < X0 || xx >= X1 ? 0 : m[y * w + xx]; if (dilate ? s : !s) { v = dilate ? 1 : 0; break; } }
       tmp[y * w + x] = v;
     }
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) {
       let v = dilate ? 0 : 1;
-      for (let k = -r; k <= r; k++) { const yy = y + k; const s = yy < 0 || yy >= h ? 0 : tmp[yy * w + x]; if (dilate ? s : !s) { v = dilate ? 1 : 0; break; } }
+      for (let k = -r; k <= r; k++) { const yy = y + k; const s = yy < Y0 || yy >= Y1 ? 0 : tmp[yy * w + x]; if (dilate ? s : !s) { v = dilate ? 1 : 0; break; } }
       out[y * w + x] = v;
     }
     return out;
@@ -264,55 +268,171 @@ const SCAN = (() => {
       corners: [P(mnu, mnv), P(mxu, mnv), P(mxu, mxv), P(mnu, mxv)] };
   }
   // coverage of mask along a short edge (u fixed) – indicates a straight, intact edge
-  function edgeCover(r, m, w, h, u) {
-    let hit = 0, n = 0;
-    for (let v = r.mnv + 2; v <= r.mxv - 2; v += 1) {
-      const [x, y] = r.P(u, v); const xi = Math.round(x), yi = Math.round(y); n++;
-      if (xi >= 0 && yi >= 0 && xi < w && yi < h && m[yi * w + xi]) hit++;
+  // seberapa "penuh" ujung persegi (sisi pendek) — ujung utuh lurus ~1, ujung sobek bergerigi < 1
+  function edgeCover(r, m, w, h, end) {
+    let hit = 0, n = 0; const L = r.mxu - r.mnu;
+    for (const f of [0.006, 0.012, 0.02, 0.03, 0.04]) {
+      const u = end === 'min' ? r.mnu + Math.max(2, L * f) : r.mxu - Math.max(2, L * f);
+      for (let v = r.mnv + 3; v <= r.mxv - 3; v += 1) {
+        const [x, y] = r.P(u, v); const xi = Math.round(x), yi = Math.round(y); n++;
+        if (xi >= 0 && yi >= 0 && xi < w && yi < h && m[yi * w + xi]) hit++;
+      }
     }
     return n ? hit / n : 0;
   }
 
-  // img: {data,width,height}; note: {L: panjang mm, W: lebar mm}; opt: {maxPieces, scaleAdj}
-  function analyze(img, note, opt = {}) {
-    const { data: px, width: w, height: h } = img;
-    const maxPieces = opt.maxPieces || 1;
-    const bg = borderBg(px, w, h);
-    const N = w * h, d = new Uint8Array(N), hist = new Float64Array(256);
-    for (let p = 0, i = 0; p < N; p++, i += 4) {
-      const dr = px[i] - bg[0], dg = px[i + 1] - bg[1], db = px[i + 2] - bg[2];
-      const v = Math.min(255, Math.round(Math.sqrt(dr * dr + dg * dg + db * db) * 0.75));
-      d[p] = v; hist[v]++;
-    }
-    let t = otsu(hist, N); t = Math.max(t * (opt.sens || 1), 18);
-    let m = new Uint8Array(N); for (let p = 0; p < N; p++) m[p] = d[p] > t ? 1 : 0;
-    m = morph(morph(m, w, h, 1, false), w, h, 1, true);          // open
-    m = morph(morph(m, w, h, 2, true), w, h, 2, false);          // close
-    const { lab, comps } = label(m, w, h, 1);
-    comps.sort((a, b) => b.n - a.n);
-    if (!comps.length || comps[0].n < N * 0.01) return { ok: false, reason: 'Uang tidak terdeteksi. Pastikan latar polos dan kontras, dan uang tidak menyentuh tepi foto.' };
-    const keep = comps.filter((c, i) => i < maxPieces && c.n >= comps[0].n * 0.12 && c.n >= N * 0.004);
-    const extra = comps.filter((c, i) => i >= maxPieces && c.n >= comps[0].n * 0.12 && c.n >= N * 0.004).length;
-    const ids = new Set(keep.map(c => c.id));
-    const mm = new Uint8Array(N); for (let p = 0; p < N; p++) if (ids.has(lab[p])) mm[p] = 1;
-    // tutup lubang kecil (bintik), lubang besar dibiarkan (dihitung hilang)
-    const holes = label(mm, w, h, 0); let total = 0; keep.forEach(c => total += c.n);
-    const fillIds = new Set(holes.comps.filter(c => !c.edge && c.n < total * 0.015).map(c => c.id));
-    for (let p = 0; p < N; p++) if (!mm[p] && fillIds.has(holes.lab[p])) mm[p] = 1;
-    // titik batas per keping -> persegi panjang minimum
-    const res = [];
-    for (const c of keep) {
-      const pts = [];
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const p = y * w + x; if (lab[p] !== c.id) continue;
-        if (x === 0 || y === 0 || x === w - 1 || y === h - 1 || lab[p - 1] !== c.id || lab[p + 1] !== c.id || lab[p - w] !== c.id || lab[p + w] !== c.id) pts.push([x + 0.5, y + 0.5]);
+  // ---------- model latar: permukaan cahaya + klaster warna ----------
+  function fitSurface(xs, ys, vs, w, h) { // L(x,y) = a + bx + cy + dx^2 + exy + fy^2
+    const f = (x, y) => { const X = 2 * x / w - 1, Y = 2 * y / h - 1; return [1, X, Y, X * X, X * Y, Y * Y]; };
+    const solve = (idx) => {
+      const A = Array.from({ length: 6 }, () => new Float64Array(7));
+      for (const k of idx) { const r = f(xs[k], ys[k]); for (let a = 0; a < 6; a++) { for (let b = 0; b < 6; b++) A[a][b] += r[a] * r[b]; A[a][6] += r[a] * vs[k]; } }
+      for (let a = 0; a < 6; a++) A[a][a] += 1e-6 * (A[0][0] || 1);
+      for (let col = 0; col < 6; col++) { // eliminasi Gauss
+        let piv = col; for (let r = col + 1; r < 6; r++) if (Math.abs(A[r][col]) > Math.abs(A[piv][col])) piv = r;
+        [A[col], A[piv]] = [A[piv], A[col]]; const d = A[col][col] || 1e-9;
+        for (let r = 0; r < 6; r++) if (r !== col) { const m = A[r][col] / d; for (let k = col; k < 7; k++) A[r][k] -= m * A[col][k]; }
       }
-      const r = minRect(hull(pts));
-      res.push({ id: c.id, r, n: c.n, edge: c.edge });
+      const co = A.map((row, a) => row[6] / (row[a] || 1e-9));
+      return (x, y) => { const r = f(x, y); let s = 0; for (let a = 0; a < 6; a++) s += co[a] * r[a]; return s; };
+    };
+    let idx = vs.map((_, k) => k), S = solve(idx);
+    for (let it = 0; it < 2; it++) { // buang sampel menyimpang (benda/uang di tepi)
+      const res = idx.map(k => Math.abs(vs[k] - S(xs[k], ys[k]))).sort((a, b) => a - b);
+      const cut = res[Math.floor(res.length * 0.8)] * 1.5 + 2;
+      idx = idx.filter(k => Math.abs(vs[k] - S(xs[k], ys[k])) <= cut); S = solve(idx);
     }
-    // area total = semua piksel mask akhir
+    return { S, idx };
+  }
+  function kmeans(pts, k, iters = 8) { // pts: array of [r,g,b]
+    if (pts.length <= k) return pts.slice();
+    const C = [pts[Math.floor(pts.length / 2)].slice()];
+    while (C.length < k) { // k-means++ deterministik: titik terjauh
+      let bi = 0, bd = -1;
+      for (let i = 0; i < pts.length; i += 3) { let d = 1e9; for (const c of C) { const e = (pts[i][0] - c[0]) ** 2 + (pts[i][1] - c[1]) ** 2 + (pts[i][2] - c[2]) ** 2; if (e < d) d = e; } if (d > bd) { bd = d; bi = i; } }
+      C.push(pts[bi].slice());
+    }
+    for (let it = 0; it < iters; it++) {
+      const S = C.map(() => [0, 0, 0, 0]);
+      for (const p of pts) { let bi = 0, bd = 1e9; C.forEach((c, j) => { const e = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2; if (e < bd) { bd = e; bi = j; } }); const s = S[bi]; s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++; }
+      S.forEach((s, j) => { if (s[3]) C[j] = [s[0] / s[3], s[1] / s[3], s[2] / s[3]]; });
+    }
+    return C;
+  }
+  const nearest = (C, r, g, b) => { let d = 1e9; for (const c of C) { const e = (r - c[0]) ** 2 + (g - c[1]) ** 2 + (b - c[2]) ** 2; if (e < d) d = e; } return Math.sqrt(d); };
+  const pctile = (arr, q) => { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * q))] || 0; };
+
+  // img: {data,width,height}; note: {L: panjang mm, W: lebar mm}
+  // opt: {maxPieces, scaleAdj, sens, box:{x0,y0,x1,y1}, seed:[x,y]}
+  function analyze(img, note, opt = {}) {
+    const { data: px, width: w, height: h } = img, N = w * h;
+    const maxPieces = opt.maxPieces || 1, sens = opt.sens || 1;
+    const m0 = Math.round(Math.min(w, h) * 0.02);
+    let box = opt.box ? { ...opt.box } : { x0: m0, y0: m0, x1: w - m0, y1: h - m0 };
+    box.x0 = Math.max(0, Math.round(Math.min(box.x0, box.x1))); box.x1 = Math.min(w, Math.round(Math.max(opt.box ? opt.box.x0 : 0, box.x1)));
+    box.y0 = Math.max(0, Math.round(Math.min(box.y0, box.y1))); box.y1 = Math.min(h, Math.round(Math.max(opt.box ? opt.box.y0 : 0, box.y1)));
+    const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
+    if (bw < 40 || bh < 40) return { ok: false, reason: 'Kotak fokus terlalu kecil.' };
+    // 1) sampel latar: pita di tepi dalam kotak + cincin di luar kotak
+    const band = Math.max(4, Math.round(Math.min(bw, bh) * 0.035));
+    const sx = [], sy = [], sl = [], step = Math.max(1, Math.round(Math.sqrt((2 * (bw + bh) * band * 2) / 7000)));
+    for (let y = Math.max(0, box.y0 - band); y < Math.min(h, box.y1 + band); y += step)
+      for (let x = Math.max(0, box.x0 - band); x < Math.min(w, box.x1 + band); x += step) {
+        const inner = x >= box.x0 + band && x < box.x1 - band && y >= box.y0 + band && y < box.y1 - band;
+        if (inner) continue; const i = (y * w + x) * 4; sx.push(x); sy.push(y); sl.push((px[i] + px[i + 1] + px[i + 2]) / 3);
+      }
+    // 2) koreksi cahaya tak rata (multiplikatif)
+    const { S, idx } = fitSurface(sx, sy, sl, w, h);
+    let meanL = 0; idx.forEach(k => meanL += S(sx[k], sy[k])); meanL /= idx.length;
+    const gain = new Float32Array(N); // hanya di dalam kotak
+    const G = (x, y) => meanL / Math.max(12, S(x, y));
+    for (let y = box.y0; y < box.y1; y++) for (let x = box.x0; x < box.x1; x++) gain[y * w + x] = G(x, y);
+    const col = (p) => { const i = p * 4, g = gain[p]; return [px[i] * g, px[i + 1] * g, px[i + 2] * g]; };
+    // 3) klaster warna latar (menangani motif kayu/kain)
+    const bgPts = idx.map(k => { const i = (sy[k] * w + sx[k]) * 4, g = G(sx[k], sy[k]); return [px[i] * g, px[i + 1] * g, px[i + 2] * g]; });
+    const B = kmeans(bgPts, 5);
+    const bgD = bgPts.map(p => nearest(B, p[0], p[1], p[2]));
+    const floor = Math.max(7, 0.07 * meanL);
+    const tB = Math.max(floor, pctile(bgD, 0.97) * 1.35) * sens;
+    // 4) jarak tiap piksel ke latar
+    const dB = new Float32Array(N), hist = new Float64Array(256); let nb = 0;
+    for (let y = box.y0; y < box.y1; y++) for (let x = box.x0; x < box.x1; x++) {
+      const p = y * w + x, i = p * 4, g = gain[p], d = nearest(B, px[i] * g, px[i + 1] * g, px[i + 2] * g); dB[p] = d; hist[Math.min(255, Math.round(d))]++; nb++;
+    }
+    const tO = otsu(hist, nb);
+    const t = Math.max(tB, Math.min(tO, tB * 2.2) * 0.85);
+    let m = new Uint8Array(N);
+    for (let y = box.y0; y < box.y1; y++) for (let x = box.x0; x < box.x1; x++) { const p = y * w + x; m[p] = dB[p] > t ? 1 : 0; }
+    // 5) penyempurnaan ala GrabCut: model warna uang vs latar
+    for (let it = 0; it < 2; it++) {
+      const fg = []; let cnt = 0; for (let p = 0; p < N; p++) if (m[p]) cnt++;
+      if (cnt < 50) break; const fs = Math.max(1, Math.floor(cnt / 5000));
+      let q = 0; for (let p = 0; p < N; p++) if (m[p] && (q++ % fs === 0)) fg.push(col(p));
+      const F = kmeans(fg, 6);
+      for (let y = box.y0; y < box.y1; y++) for (let x = box.x0; x < box.x1; x++) {
+        const p = y * w + x; if (dB[p] <= t * 0.6) { m[p] = 0; continue; } if (dB[p] > t * 1.6) { m[p] = 1; continue; }
+        const i = p * 4, g = gain[p], dF = nearest(F, px[i] * g, px[i + 1] * g, px[i + 2] * g);
+        m[p] = (dB[p] > t * 0.6 && dF < dB[p] * 0.9) || dB[p] > t * 1.6 ? 1 : 0;
+      }
+    }
+    m = morph(morph(m, w, h, 1, false, box), w, h, 1, true, box);
+    m = morph(morph(m, w, h, 2, true, box), w, h, 2, false, box);
+    // 6) pilih komponen: yang diketuk, atau paling "seperti lembaran uang"
+    const { lab, comps } = label(m, w, h, 1);
+    const minN = bw * bh * 0.006;
+    let cand = comps.filter(c => c.n >= minN);
+    if (!cand.length) return { ok: false, reason: 'Uang tidak terdeteksi di dalam kotak fokus. Perbesar kotak atau naikkan sensitivitas.', box };
+    cand.sort((a, b) => b.n - a.n); cand = cand.slice(0, 8);
+    for (const c of cand) { // bentuk & sentuhan tepi kotak
+      const pts = []; let touch = false, sr = 0, sg = 0, sb = 0, sn = 0;
+      for (let y = box.y0; y < box.y1; y++) for (let x = box.x0; x < box.x1; x++) {
+        const p = y * w + x; if (lab[p] !== c.id) continue;
+        if ((x + y) % 5 === 0) { const i = p * 4, g = gain[p]; sr += px[i] * g; sg += px[i + 1] * g; sb += px[i + 2] * g; sn++; }
+        if (x <= box.x0 + 1 || y <= box.y0 + 1 || x >= box.x1 - 2 || y >= box.y1 - 2) touch = true;
+        if (lab[p - 1] !== c.id || lab[p + 1] !== c.id || lab[p - w] !== c.id || lab[p + w] !== c.id) pts.push([x + 0.5, y + 0.5]);
+      }
+      c.r = minRect(hull(pts)); c.rect = c.n / (c.r.len * c.r.wid); c.touch = touch;
+      c.mean = sn ? [sr / sn, sg / sn, sb / sn] : [0, 0, 0];
+      const ar = c.r.len / c.r.wid; c.arOk = ar > 0.6 && ar < 3.2;
+      c.score = c.n * Math.pow(Math.min(1, c.rect / 0.9), 3) * (touch ? 0.3 : 1) * (c.arOk ? 1 : 0.4);
+    }
+    let main;
+    if (opt.seed) {
+      const [qx, qy] = opt.seed.map(Math.round); let best = null;
+      for (const c of cand) { // jarak ke komponen
+        if (lab[qy * w + qx] === c.id) { best = c; break; }
+        const [cx, cy] = c.r.P((c.r.mnu + c.r.mxu) / 2, (c.r.mnv + c.r.mxv) / 2), d = Math.hypot(cx - qx, cy - qy);
+        if (!best || d < best._d) { best = c; best._d = d; }
+      }
+      main = best;
+    } else main = cand.reduce((a, b) => (b.score > a.score ? b : a));
+    // keping lain = bentuk wajar DAN warna rata-rata mirip keping utama (bukan HP, pulpen, dll.)
+    const cdist = (a2, b2) => Math.hypot(a2[0] - b2[0], a2[1] - b2[1], a2[2] - b2[2]);
+    const others = cand.filter(c => c !== main && c.n >= main.n * 0.12 && c.rect > 0.55 && cdist(c.mean, main.mean) < Math.max(45, 0.25 * Math.hypot(...main.mean))).sort((a, b) => b.score - a.score);
+    const keep = [main, ...others.slice(0, maxPieces - 1)];
+    const extra = others.length - (maxPieces - 1) > 0 ? others.length - (maxPieces - 1) : 0;
+    const ids = new Set(keep.map(c => c.id));
+    let mm = new Uint8Array(N); for (let p = 0; p < N; p++) if (ids.has(lab[p])) mm[p] = 1;
+    // pulihkan tepi yang buram (JPEG/fokus): tumbuh 2 piksel ke tetangga yang masih cukup beda dari latar
+    for (let it = 0; it < 2; it++) {
+      const add = [];
+      for (let y = box.y0 + 1; y < box.y1 - 1; y++) for (let x = box.x0 + 1; x < box.x1 - 1; x++) {
+        const p = y * w + x; if (mm[p] || dB[p] <= t * 0.45) continue;
+        if (mm[p - 1] || mm[p + 1] || mm[p - w] || mm[p + w]) add.push(p);
+      }
+      for (const p of add) mm[p] = 1;
+    }
+    // tutup celah kecil di tepi (bintik warna mirip latar), ~1 mm
+    const rc = Math.max(2, Math.round(Math.max(...keep.map(c => c.r.len)) * 0.006));
+    mm = morph(morph(mm, w, h, rc, true, box), w, h, rc, false, box);
+    // 7) tutup lubang: bintik kecil, atau pantulan silau (sangat terang) bila latar tidak terang
+    const holes = label(mm, w, h, 0); let total = 0; keep.forEach(c => total += c.n);
+    const hs = new Map(); for (let p = 0; p < N; p++) if (!mm[p]) { const id = holes.lab[p]; if (!hs.has(id)) hs.set(id, [0, 0]); const s = hs.get(id), i = p * 4; s[0] += (px[i] + px[i + 1] + px[i + 2]) / 3 * (gain[p] || 1); s[1]++; }
+    const fillIds = new Set(holes.comps.filter(c => !c.edge && (c.n < total * 0.015 || (meanL < 170 && hs.get(c.id)[0] / hs.get(c.id)[1] > 225 && c.n < total * 0.2))).map(c => c.id));
+    for (let p = 0; p < N; p++) if (!mm[p] && fillIds.has(holes.lab[p])) mm[p] = 1;
+    // 8) ukur
+    const res = keep.map(c => ({ id: c.id, r: c.r, n: c.n, edge: c.touch, rect: c.rect }));
     let area = 0; for (let p = 0; p < N; p++) area += mm[p];
-    // skala px/mm: asumsi minimal satu sisi asli utuh (lebar 65 mm atau panjang penuh)
     // orientasi tiap keping: default sisi panjang = arah panjang uang.
     // Untuk 2 keping, pilih kombinasi orientasi yang lebarnya seragam dan paling konsisten.
     let flips = res.map(() => false);
@@ -322,28 +442,37 @@ const SCAN = (() => {
         const f = [f0, f1];
         const ws = res.map((q, i) => f[i] ? q.r.len : q.r.wid), ls = res.map((q, i) => f[i] ? q.r.wid : q.r.len);
         if (Math.min(...ws) / Math.max(...ws) < 0.9) continue;
-        const a = Math.max(...ws) / note.W, b = (ls[0] + ls[1]) / note.L;
-        const score = Math.abs(a - b) / Math.max(a, b);
+        const a2 = Math.max(...ws) / note.W, b2 = (ls[0] + ls[1]) / note.L;
+        const score = Math.abs(a2 - b2) / Math.max(a2, b2);
         if (!best || score < best.score) best = { score, f };
       }
       if (best) flips = best.f;
     }
     res.forEach((q, i) => { q.L = flips[i] ? q.r.wid : q.r.len; q.Wd = flips[i] ? q.r.len : q.r.wid; q.flip = flips[i]; });
-    const sumLen = res.reduce((a, q) => a + q.L, 0);
+    const sumLen = res.reduce((a2, q) => a2 + q.L, 0);
     const maxWid = Math.max(...res.map(q => q.Wd));
     const sW = maxWid / note.W, sL = sumLen / note.L;
-    let s = Math.max(sW, sL), from = sW >= sL ? 'lebar' : 'panjang';
+    let s = Math.max(sW, sL); const from = sW >= sL ? 'lebar' : 'panjang';
     s *= (opt.scaleAdj || 1);
-    const fullPx = note.L * note.W * s * s;
-    const pct = 100 * area / fullPx;
-    // sisi utuh (anchor ghost) untuk keping utama
     const r0 = res[0].r;
-    const cA = edgeCover(r0, mm, w, h, r0.mnu + 2), cB = edgeCover(r0, mm, w, h, r0.mxu - 2);
+    const cA = edgeCover(r0, mm, w, h, 'min'), cB = edgeCover(r0, mm, w, h, 'max');
+    // kualitas foto di dalam kotak
+    let over = 0, sumL = 0, nbx = 0;
+    for (let y = box.y0; y < box.y1; y += 2) for (let x = box.x0; x < box.x1; x += 2) {
+      const i = (y * w + x) * 4; if (px[i] > 248 && px[i + 1] > 248 && px[i + 2] > 248) over++; sumL += (px[i] + px[i + 1] + px[i + 2]) / 3; nbx++;
+    }
+    const md = []; for (let p = 0, k = 0; p < N; p++) if (mm[p] && (k++ % 7 === 0)) md.push(dB[p]);
+    // kotak saran = batas keping + margin
+    let bx0 = w, by0 = h, bx1 = 0, by1 = 0;
+    for (const q of [...res, ...others.map(o => ({ r: o.r }))]) for (const [x, y] of q.r.corners) { bx0 = Math.min(bx0, x); by0 = Math.min(by0, y); bx1 = Math.max(bx1, x); by1 = Math.max(by1, y); }
+    const mg = Math.max(bx1 - bx0, by1 - by0) * 0.1;
+    const suggest = { x0: Math.max(0, bx0 - mg), y0: Math.max(0, by0 - mg), x1: Math.min(w, bx1 + mg), y1: Math.min(h, by1 + mg) };
     return {
-      ok: true, bg, threshold: t, mask: mm, pieces: res, areaPx: area, scale: s, scaleFrom: from,
-      areaMm2: area / (s * s), fullMm2: note.L * note.W, pct,
+      ok: true, box, suggest, threshold: t, mask: mm, pieces: res, areaPx: area, scale: s, scaleFrom: from,
+      areaMm2: area / (s * s), fullMm2: note.L * note.W, pct: 100 * area / (note.L * note.W * s * s),
       dims: res.map(q => ({ len: q.L / s, wid: q.Wd / s })),
-      anchor: cA >= cB ? 'min' : 'max', touchesEdge: res.some(q => q.edge), extra
+      anchor: cA >= cB ? 'min' : 'max', touchesEdge: res.some(q => q.edge), extra,
+      quality: { over: +(over / nbx).toFixed(3), lum: Math.round(sumL / nbx), contrast: +(pctile(md, 0.5) / t).toFixed(2), rect: +res[0].rect.toFixed(2), bgLum: Math.round(meanL), ar: +(res[0].r.len / res[0].r.wid).toFixed(2) }
     };
   }
   return { analyze, minRect, hull };
@@ -354,7 +483,7 @@ const SCAN = (() => {
 {
 const NOTES={'2022':{100000:151,50000:146,20000:141,10000:136,5000:131,2000:126,1000:121},'2016':{100000:151,50000:149,20000:147,10000:145,5000:143,2000:141,1000:141}};
 const COL={100000:'#c43c3c',50000:'#2f5fb3',20000:'#2f8f5b',10000:'#7b4fa8',5000:'#9a6a3a',2000:'#7d8590',1000:'#6f8f3a'};
-const st={den:100000,te:'2022',mode:1,img:null,an:null,adj:1,sens:1,anchorFlip:false};
+const st={den:100000,te:'2022',mode:1,img:null,an:null,adj:1,sens:1,anchorFlip:false,box:null,seed:null};
 const $=id=>document.getElementById(id);
 const rp=n=>'Rp'+n.toLocaleString('id-ID');
 const fmt=(n,d=1)=>n.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -368,74 +497,135 @@ $('emisi').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.te=b
 $('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mode=+b.dataset.m;for(const c of $('mode').children)c.setAttribute('aria-pressed',c===b);$('serials').hidden=st.mode!==2;$('c3w').hidden=st.mode!==2;run()};
 function load(f){
   if(!f)return;const url=URL.createObjectURL(f);const im=new Image();
-  im.onload=()=>{st.img=im;st.adj=1;st.sens=1;st.anchorFlip=false;$('adj').value=100;$('sens').value=100;$('adjv').textContent='100%';$('sensv').textContent='100%';run()};
+  im.onload=()=>{st.img=im;st.adj=1;st.sens=1;st.anchorFlip=false;st.box=null;st.seed=null;$('adj').value=100;$('sens').value=100;$('adjv').textContent='100%';$('sensv').textContent='100%';prep();run()};
   im.onerror=()=>alertBox('Foto tidak dapat dibaca. Coba format JPG atau PNG.');
   im.src=url;
 }
-$('file').onchange=e=>load(e.target.files[0]);$('cam').onchange=e=>load(e.target.files[0]);
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};$('cam').onchange=e=>{load(e.target.files[0]);e.target.value=''};
 const stage=$('stage');
 stage.ondragover=e=>e.preventDefault();stage.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};
 function alertBox(msg){$('res').classList.add('on');$('chk').classList.remove('on');$('pct').textContent='–';$('pill').textContent='Gagal';$('pill').style.background='var(--bad)';$('tbl').innerHTML='';$('warns').innerHTML=`<p class="warn">${msg}</p>`}
-let work=null;
-function run(){
-  if(!st.img)return;
+let work=null,pix=null,pixS=null,drag=null;
+function prep(){ // perkecil foto sekali saja
   const MAX=900,im=st.img,k=Math.min(1,MAX/Math.max(im.naturalWidth,im.naturalHeight));
   const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
   work=document.createElement('canvas');work.width=w;work.height=h;const x=work.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
-  stage.classList.add('busy');$('drop').hidden=true;$('cv').hidden=false;$('legend').hidden=false;
+  pix=x.getImageData(0,0,w,h);
+  const sw=Math.round(w/2),sh=Math.round(h/2),sc=document.createElement('canvas');sc.width=sw;sc.height=sh;const sx=sc.getContext('2d',{willReadFrequently:true});sx.drawImage(work,0,0,sw,sh);
+  pixS=sx.getImageData(0,0,sw,sh);
+  $('drop').hidden=true;$('cv').hidden=false;$('legend').hidden=false;$('focusHint').hidden=false;
+}
+function run(){
+  if(!st.img||!pix)return;
+  stage.classList.add('busy');
   setTimeout(()=>{
     try{
-      const L=NOTES[st.te][st.den];
-      st.an=SCAN.analyze(x.getImageData(0,0,w,h),{L,W:65},{maxPieces:st.mode===2?2:1,sens:st.sens});
-      st.an.bgImg=x.getImageData(0,0,w,h);
-    }catch(err){st.an={ok:false,reason:'Terjadi kesalahan saat memproses foto.'}}
+      const L=NOTES[st.te][st.den],o={maxPieces:st.mode===2?2:1,sens:st.sens};
+      if(st.box){st.an=SCAN.analyze(pix,{L,W:65},{...o,box:st.box,seed:st.seed})}
+      else{ // otomatis: cari uang di seluruh foto, lalu ulangi di kotak sekitar uang (latar lokal lebih akurat)
+        const k=pixS.width/pix.width,a1=SCAN.analyze(pixS,{L,W:65},{...o,seed:st.seed?st.seed.map(v=>v*k):null});
+        if(a1.ok){const g=a1.suggest;st.box={x0:g.x0/k,y0:g.y0/k,x1:g.x1/k,y1:g.y1/k};const r=a1.pieces[0].r;st.seed=st.seed||r.P((r.mnu+r.mxu)/2,(r.mnv+r.mxv)/2).map(v=>v/k);
+          const a2=SCAN.analyze(pix,{L,W:65},{...o,box:st.box,seed:st.seed});st.an=a2.ok?a2:SCAN.analyze(pix,{L,W:65},o)}
+        else st.an=SCAN.analyze(pix,{L,W:65},o);
+      }
+    }catch(err){console.error(err);st.an={ok:false,reason:'Terjadi kesalahan saat memproses foto.'}}
     stage.classList.remove('busy');
     if(!st.an.ok){draw();alertBox(st.an.reason);return}
     render();
-  },60);
+  },40);
 }
 function cur(){ // nilai setelah koreksi skala
   const a=st.an,s=a.scale*st.adj,L=NOTES[st.te][st.den];
   return {s,L,pct:100*a.areaPx/(L*65*s*s),area:a.areaPx/(s*s),dims:a.pieces.map(p=>({len:p.L/s,wid:p.Wd/s}))};
 }
 function draw(){
-  const cv=$('cv'),a=st.an,im=st.img;if(!work)return;
-  const w=work.width,h=work.height;cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(work,0,0);
-  if(!a||!a.ok)return;
-  const id=g.getImageData(0,0,w,h),d=id.data;
-  for(let p=0;p<a.mask.length;p++){if(a.mask[p]){const i=p*4;d[i]=d[i]*.4+47*.6;d[i+1]=d[i+1]*.4+208*.6;d[i+2]=d[i+2]*.4+200*.6}}
-  g.putImageData(id,0,0);
+  const cv=$('cv'),a=st.an;if(!work)return;
+  const w=work.width,h=work.height;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const g=cv.getContext('2d');g.drawImage(work,0,0);
   const lw=Math.max(2,w/320);
-  g.lineWidth=lw;g.strokeStyle='#7fb0ff';
-  for(const p of a.pieces){g.beginPath();p.r.corners.forEach((c,i)=>i?g.lineTo(...c):g.moveTo(...c));g.closePath();g.stroke()}
-  if(st.mode!==2){
-    const c=cur(),r=a.pieces[0].r,Lp=c.L*c.s,Wp=65*c.s;
-    let anchor=a.anchor;if(st.anchorFlip)anchor=anchor==='min'?'max':'min';
-    const u0=anchor==='min'?r.mnu:r.mxu-Lp,vmid=(r.mnv+r.mxv)/2;
-    const v0=r.wid>=Wp?r.mnv:(a.scaleFrom==='lebar'?r.mnv:vmid-Wp/2);
-    const pts=[r.P(u0,v0),r.P(u0+Lp,v0),r.P(u0+Lp,v0+Wp),r.P(u0,v0+Wp)];
-    g.setLineDash([lw*4,lw*3]);g.strokeStyle='#c9962b';g.lineWidth=lw*1.3;g.beginPath();pts.forEach((c,i)=>i?g.lineTo(...c):g.moveTo(...c));g.closePath();g.stroke();g.setLineDash([]);
+  if(a&&a.ok&&!drag){
+    const id=g.getImageData(0,0,w,h),d=id.data;
+    for(let p=0;p<a.mask.length;p++){if(a.mask[p]){const i=p*4;d[i]=d[i]*.4+47*.6;d[i+1]=d[i+1]*.4+208*.6;d[i+2]=d[i+2]*.4+200*.6}}
+    g.putImageData(id,0,0);
+    g.lineWidth=lw;g.strokeStyle='#7fb0ff';
+    for(const p of a.pieces){g.beginPath();p.r.corners.forEach((c,i)=>i?g.lineTo(...c):g.moveTo(...c));g.closePath();g.stroke()}
+    if(st.mode!==2){
+      const c=cur(),r=a.pieces[0].r,Lp=c.L*c.s,Wp=65*c.s;
+      let anchor=a.anchor;if(st.anchorFlip)anchor=anchor==='min'?'max':'min';
+      const u0=anchor==='min'?r.mnu:r.mxu-Lp,vmid=(r.mnv+r.mxv)/2;
+      const v0=r.wid>=Wp?r.mnv:(a.scaleFrom==='lebar'?r.mnv:vmid-Wp/2);
+      const pts=[r.P(u0,v0),r.P(u0+Lp,v0),r.P(u0+Lp,v0+Wp),r.P(u0,v0+Wp)];
+      g.setLineDash([lw*4,lw*3]);g.strokeStyle='#c9962b';g.lineWidth=lw*1.3;g.beginPath();pts.forEach((c,i)=>i?g.lineTo(...c):g.moveTo(...c));g.closePath();g.stroke();g.setLineDash([]);
+    }
+    const c=cur();g.font=`700 ${Math.max(13,w/45)}px Plus Jakarta Sans,sans-serif`;
+    a.pieces.forEach((p,i)=>{const t=`${fmt(c.dims[i].len,0)} × ${fmt(c.dims[i].wid,0)} mm`;const [cx,cy]=p.r.P((p.r.mnu+p.r.mxu)/2,(p.r.mnv+p.r.mxv)/2);const tw=g.measureText(t).width;g.fillStyle='#0c2f5ccc';g.fillRect(cx-tw/2-8,cy-14-w/90,tw+16,28+w/45);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,cx,cy)});
   }
-  // label dimensi
-  const c=cur();g.font=`700 ${Math.max(13,w/45)}px Plus Jakarta Sans,sans-serif`;
-  a.pieces.forEach((p,i)=>{const t=`${fmt(c.dims[i].len,0)} × ${fmt(c.dims[i].wid,0)} mm`;const [cx,cy]=p.r.P((p.r.mnu+p.r.mxu)/2,(p.r.mnv+p.r.mxv)/2);const tw=g.measureText(t).width;g.fillStyle='#0c2f5ccc';g.fillRect(cx-tw/2-8,cy-14-w/90,tw+16,28+w/45);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,cx,cy)});
+  // kotak fokus: luar kotak diredupkan, sudut bisa digeser
+  const b=st.box;if(!b)return;
+  g.fillStyle='rgba(5,10,20,.55)';
+  g.fillRect(0,0,w,b.y0);g.fillRect(0,b.y1,w,h-b.y1);g.fillRect(0,b.y0,b.x0,b.y1-b.y0);g.fillRect(b.x1,b.y0,w-b.x1,b.y1-b.y0);
+  g.setLineDash([lw*3,lw*2]);g.strokeStyle='#fff';g.lineWidth=lw;g.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.setLineDash([]);
+  const hr=handleR()*0.55;g.fillStyle='#fff';g.strokeStyle='#0c2f5c';g.lineWidth=lw;
+  for(const [x,y] of [[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]]){g.beginPath();g.arc(x,y,hr,0,7);g.fill();g.stroke()}
+  if(st.seed&&!drag){const [x,y]=st.seed;g.fillStyle='#c9962b';g.beginPath();g.arc(x,y,lw*2.5,0,7);g.fill()}
 }
+// ----- interaksi kotak fokus & ketuk uang -----
+function toImg(e){const cv=$('cv'),r=cv.getBoundingClientRect(),w=cv.width,h=cv.height,k=Math.min(r.width/w,r.height/h);
+  return [(e.clientX-r.left-(r.width-w*k)/2)/k,(e.clientY-r.top-(r.height-h*k)/2)/k,k]}
+function handleR(){const cv=$('cv'),r=cv.getBoundingClientRect(),k=Math.min(r.width/cv.width,r.height/cv.height)||1;return 22/k}
+const cvEl=$('cv');
+cvEl.addEventListener('pointerdown',e=>{
+  if(!st.img)return;const [x,y]=toImg(e),R=handleR(),b=st.box;cvEl.setPointerCapture(e.pointerId);
+  drag={x,y,sx:x,sy:y,moved:false,mode:'new',b0:b?{...b}:null};
+  if(b){const cs={nw:[b.x0,b.y0],ne:[b.x1,b.y0],se:[b.x1,b.y1],sw:[b.x0,b.y1]};
+    for(const k in cs){if(Math.hypot(cs[k][0]-x,cs[k][1]-y)<R){drag.mode=k;break}}
+    if(drag.mode==='new'&&x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)drag.mode='move';}
+});
+cvEl.addEventListener('pointermove',e=>{
+  if(!drag)return;const [x,y]=toImg(e),w=cvEl.width,h=cvEl.height,cl=(v,m)=>Math.max(0,Math.min(m,v));
+  if(!drag.moved&&Math.hypot(x-drag.sx,y-drag.sy)<handleR()*0.35)return;drag.moved=true;
+  let b=drag.b0?{...drag.b0}:{x0:drag.sx,y0:drag.sy,x1:drag.sx,y1:drag.sy};const dx=x-drag.sx,dy=y-drag.sy;
+  if(drag.mode==='move'){const bw=b.x1-b.x0,bh=b.y1-b.y0;b.x0=cl(b.x0+dx,w-bw);b.y0=cl(b.y0+dy,h-bh);b.x1=b.x0+bw;b.y1=b.y0+bh}
+  else if(drag.mode==='new'){b={x0:Math.min(drag.sx,x),y0:Math.min(drag.sy,y),x1:Math.max(drag.sx,x),y1:Math.max(drag.sy,y)}}
+  else{if(drag.mode.includes('n'))b.y0=y;if(drag.mode.includes('s'))b.y1=y;if(drag.mode.includes('w'))b.x0=x;if(drag.mode.includes('e'))b.x1=x;
+    b={x0:Math.min(b.x0,b.x1),y0:Math.min(b.y0,b.y1),x1:Math.max(b.x0,b.x1),y1:Math.max(b.y0,b.y1)}}
+  b.x0=cl(b.x0,w);b.x1=cl(b.x1,w);b.y0=cl(b.y0,h);b.y1=cl(b.y1,h);st.box=b;draw();
+});
+function endDrag(e){
+  if(!drag)return;const d=drag;drag=null;
+  if(!d.moved){ // ketuk = pilih uang di titik itu
+    const b=st.box;st.seed=[d.sx,d.sy];
+    if(b&&!(d.sx>b.x0&&d.sx<b.x1&&d.sy>b.y0&&d.sy<b.y1))st.box=null; // ketuk di luar kotak: cari ulang
+    run();return}
+  const b=st.box;if(b&&(b.x1-b.x0<40||b.y1-b.y0<40)){st.box=d.b0;draw();return}
+  if(st.seed&&b&&!(st.seed[0]>b.x0&&st.seed[0]<b.x1&&st.seed[1]>b.y0&&st.seed[1]<b.y1))st.seed=null;
+  run();
+}
+cvEl.addEventListener('pointerup',endDrag);cvEl.addEventListener('pointercancel',()=>{drag=null;draw()});
+$('resetBox').onclick=()=>{st.box=null;st.seed=null;run()};
 function status(p){return p>=70?{t:'Kemungkinan layak',c:'var(--ok)',k:'LAYAK'}:p>66.67-3.67?{t:'Zona batas — cek petugas',c:'var(--warn)',k:'BATAS'}:{t:'Kemungkinan tidak layak',c:'var(--bad)',k:'TIDAK LAYAK'}}
 function render(){
   const a=st.an,c=cur(),s=status(c.pct);
   $('res').classList.add('on');$('chk').classList.add('on');
   $('pct').textContent=fmt(c.pct)+'%';
-  if(st.mode===3){$('pill').textContent='Tanpa batas 2/3 · diteliti BI';$('pill').style.background='var(--blue)'}
-  else if(st.mode===2&&a.extra>0){$('pill').textContent='Lebih dari 2 bagian';$('pill').style.background='var(--bad)'}
-  else{$('pill').textContent=s.t;$('pill').style.background=s.c}
+  const pill=st.mode!==3&&a.quality&&(a.quality.ar>4||c.pct<30)?['Periksa foto','var(--mut)']
+    :st.mode===3?['Tanpa batas 2/3 · diteliti BI','var(--blue)']
+    :st.mode===2&&a.extra>0?['Lebih dari 2 bagian','var(--bad)']:[s.t,s.c];
+  $('pill').textContent=pill[0];$('pill').style.background=pill[1];
   $('bar').style.width=Math.min(100,c.pct)+'%';$('bar').style.background=s.c;
   const rows=[['Pecahan',`${rp(st.den)} · TE ${st.te}`],['Ukuran asli',`${c.L} × 65 mm`],['Luas asli',fmt(c.L*65,0)+' mm²'],['Luas fisik terukur',fmt(c.area,0)+' mm²'],
     ...c.dims.map((d,i)=>[c.dims.length>1?`Dimensi bagian ${i+1}`:'Panjang × lebar terukur',`${fmt(d.len)} × ${fmt(d.wid)} mm`]),
     ['Patokan skala',a.scaleFrom==='lebar'?'Lebar asli 65 mm':`Panjang asli ${c.L} mm`],['Luas minimal (>2/3)',fmt(c.L*65*2/3,0)+' mm²']];
   $('tbl').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
   const W=[];const L=c.L;
-  if(a.touchesEdge)W.push('Uang menyentuh tepi foto. Foto ulang dengan jarak dari tepi agar luas tidak terpotong.');
-  const lum=(a.bg[0]+a.bg[1]+a.bg[2])/3;if(lum>150)W.push('Latar terang terdeteksi. Bagian pucat (tanda air) bisa tidak terhitung; gunakan latar gelap.');
+  const q=a.quality||{},odd=q.ar>4||(c.pct<30&&st.mode!==3);
+  if(odd)W.push('Hasil tidak wajar: yang terukur mungkin bukan uang. Pastikan kotak fokus mencakup seluruh uang dengan sedikit ruang di sekelilingnya, ketuk uangnya, atau tekan Deteksi ulang.');
+  if(a.touchesEdge)W.push('Uang menyentuh tepi kotak fokus atau tepi foto. Perbesar kotak, atau foto ulang dengan jarak dari tepi, agar luas tidak terpotong.');
+  if(q.rect<0.82&&st.mode!==3)W.push('Bentuk yang terdeteksi tidak seperti lembaran uang, mungkin menempel benda lain atau bayangan. Jauhkan benda lain dari uang, atur kotak fokus, atau ketuk uangnya.');
+  if(q.over>0.04)W.push('Ada pantulan cahaya (silau) di foto. Hindari lampu tepat di atas uang atau miringkan sedikit sumber cahaya.');
+  if(q.lum<45)W.push('Foto cukup gelap. Hasil tetap dihitung, tetapi tambah cahaya agar tepi uang lebih jelas.');
+  if(q.contrast<1.6)W.push('Warna uang dan latar mirip. Gunakan latar yang warnanya kontras dengan uang.');
+  if(q.bgLum>190)W.push('Latar terang. Bagian uang yang pucat (tanda air) bisa tidak terhitung; latar gelap memberi hasil paling akurat.');
   if(st.mode===1&&a.scaleFrom==='lebar'&&c.dims[0].len>L*1.04){
     const all=NOTES[st.te],near=Object.keys(all).find(k=>Math.abs(all[k]-c.dims[0].len)<3);
     W.push(`Panjang terukur (${fmt(c.dims[0].len,0)} mm) melebihi ${rp(st.den)} TE ${st.te}.`+(near?` Cocok dengan ${rp(+near)} — periksa pilihan pecahan.`:' Periksa pilihan pecahan atau tahun emisi.'));
@@ -456,7 +646,9 @@ function verdict(){
   const need=[$('c1').checked,$('c2').checked];if(m===2)need.push($('c3').checked);
   const ok=need.every(Boolean),many=m!==3&&st.an.extra>0&&m===2;
   let txt,col;
-  if(m===3){
+  const qq=st.an.quality||{};
+  if(m!==3&&(qq.ar>4||c.pct<30)){txt='Hasil belum bisa dipakai. Atur kotak fokus agar seluruh uang masuk, atau foto ulang dengan latar yang lebih polos.';col='var(--mut)'}
+  else if(m===3){
     if(!ok){txt='Uang terbakar: lengkapi checklist di atas.';col='var(--warn)'}
     else{txt='Uang terbakar sebagian diganti bila hasil penelitian Bank Indonesia menyatakan keasliannya masih dapat dikenali, tanpa syarat luas 2/3. Bawa ke kantor BI apa adanya, jangan dibersihkan atau dipisahkan.';col='var(--blue)'}
   }
