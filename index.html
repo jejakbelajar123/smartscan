@@ -51,6 +51,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
   <symbol id="i-note" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
   <symbol id="i-split" viewBox="0 0 24 24"><path d="M3 6h7l-2 3 2 3-2 3 2 3H3z"/><path d="M14 6h7v12h-7l2-3-2-3 2-3z"/></symbol>
   <symbol id="i-fire" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.2.3 1.5 1.2 2.7 2.5 2.7z"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/></symbol>
   <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
 </svg>
 
@@ -86,7 +87,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <div class="hbtn">
       <span class="tag">Prototipe internal</span>
       <button class="inst" id="btnInstall" hidden><svg class="i"><use href="#i-dl"/></svg>Pasang</button>
-      <button class="ib" id="helpTop" aria-label="Panduan"><svg class="i"><use href="#i-q"/></svg></button>
+      <button class="ib" id="restartTop" aria-label="Mulai ulang dari awal" title="Mulai ulang"><svg class="i"><use href="#i-rot"/></svg></button>
+      <button class="ib" id="helpTop" aria-label="Panduan" title="Panduan"><svg class="i"><use href="#i-q"/></svg></button>
     </div>
   </div>
   <div class="herob">
@@ -191,7 +193,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <label class="ab" for="file" role="button" tabindex="0"><svg class="i"><use href="#i-img"/></svg>Galeri</label>
       <label class="ab fab" for="cam" role="button" tabindex="0"><span class="ring"><svg class="i"><use href="#i-cam"/></svg></span><span>Kamera</span></label>
       <button class="ab" id="openAdj" disabled><svg class="i"><use href="#i-sld"/></svg>Koreksi</button>
-      <button class="ab" id="resetBox" disabled><svg class="i"><use href="#i-rot"/></svg>Ulang</button>
+      <button class="ab" id="resetBox" disabled><svg class="i"><use href="#i-scan"/></svg>Deteksi</button>
     </nav>
     <input type="file" id="cam" accept="image/*" capture="environment" hidden>
     <input type="file" id="file" accept="image/*" hidden>
@@ -264,6 +266,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .btn{min-height:50px;border-radius:14px;border:0;font-weight:800;font-size:14.5px;display:flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;padding:0 14px}
 .btn.p{background:linear-gradient(135deg,var(--bi),var(--bi2));color:#fff;box-shadow:0 6px 16px #0072c640}
 .btn.s{background:var(--soft);color:var(--tint)}
+.btn.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.d{background:var(--bad);color:#fff}
 </style>
   <section class="card" id="chk" hidden aria-labelledby="t4">
     <div class="ch"><span class="n">3</span><h2 id="t4">Syarat lainnya</h2></div>
@@ -277,6 +281,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
       <button class="btn s" id="copy"><svg class="i"><use href="#i-copy"/></svg>Salin</button>
       <a class="btn p" href="https://pintar.bi.go.id" target="_blank" rel="noopener"><svg class="i"><use href="#i-cal"/></svg>Reservasi PINTAR</a>
     </div>
+    <button class="btn o" id="restart" style="width:100%;margin-top:10px"><svg class="i"><use href="#i-rot"/></svg>Mulai ulang · pindai uang lain</button>
   </section>
   <p style="font-size:12px;color:var(--mut);margin:0 4px">Estimasi berdasarkan foto, bukan keputusan penggantian. Penilaian akhir oleh petugas Bank Indonesia sesuai PBI No. 3 Tahun 2026 Pasal 79: uang kertas yang berlubang, hilang sebagian, robek atau mengerut diganti bila fisiknya lebih besar dari 2/3 ukuran asli, tidak dirusak dengan sengaja, ciri keasliannya dikenali, dan masih satu kesatuan (nomor seri boleh tidak lengkap) atau terpisah dengan kedua nomor seri lengkap dan sama. Uang terbakar sebagian diganti bila keasliannya masih dapat dikenali menurut penelitian BI.</p>
 </div>
@@ -300,7 +305,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .rng input{width:100%;accent-color:var(--bi);height:32px}
 .rng small{color:var(--mut);font-size:12.5px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fd{from{opacity:0}}
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0f1d33;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:50;box-shadow:0 8px 24px #0005;animation:fd .2s}
+.toast{white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0f1d33;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:50;box-shadow:0 8px 24px #0005;animation:fd .2s}
 @media(min-width:901px){.toast{bottom:28px}}
 </style>
 <div class="sheet" id="sheetGuide" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g1">
@@ -311,7 +316,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
     <li><i>3</i><span><b>Foto tegak lurus dari atas</b>Posisikan HP sejajar uang, cahaya merata, hindari lampu tepat di atas uang (silau).</span></li>
     <li><i>4</i><span><b>Jauhkan benda lain</b>Uang jangan menempel benda lain dan jangan menyentuh tepi foto.</span></li>
     <li><i>5</i><span><b>Uang terbelah 2</b>Pilih kondisi “Terbelah 2”, letakkan kedua bagian berdampingan dengan sedikit jarak.</span></li>
-    <li><i>6</i><span><b>Koreksi bila perlu</b>Geser sudut kotak putih atau ketuk uangnya. Tombol Ulang mengembalikan deteksi otomatis.</span></li>
+    <li><i>6</i><span><b>Koreksi bila perlu</b>Geser sudut kotak putih atau ketuk uangnya. Tombol Deteksi mengembalikan deteksi otomatis. Tombol Mulai ulang menghapus semua dan kembali ke awal.</span></li>
   </ol>
   <button class="btn p" style="width:100%;margin-top:18px" data-close>Mengerti</button>
 </div></div>
@@ -324,6 +329,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 <div class="sheet" id="iosHint" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g3">
   <div class="grab"></div><h3 id="g3">Pasang di iPhone / iPad</h3><p class="sub">Buka halaman ini di Safari, ketuk ikon <b>Bagikan</b> (kotak dengan panah ke atas), lalu pilih <b>Tambah ke Layar Utama</b>.</p>
   <button class="btn p" style="width:100%" id="iosClose">Mengerti</button>
+</div></div>
+<div class="sheet" id="sheetReset" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g4">
+  <div class="grab"></div><h3 id="g4">Mulai ulang dari awal?</h3><p class="sub">Foto, hasil pengukuran, syarat yang sudah diisi, dan pilihan pecahan akan dihapus. Tindakan ini tidak bisa dibatalkan.</p>
+  <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn o" data-close>Batal</button><button class="btn d" id="doReset"><svg class="i"><use href="#i-rot"/></svg>Mulai ulang</button></div>
 </div></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -627,7 +636,7 @@ const SCAN = (() => {
 <script>
 {
 const NOTES={'2022':{100000:151,50000:146,20000:141,10000:136,5000:131,2000:126,1000:121},'2016':{100000:151,50000:149,20000:147,10000:145,5000:143,2000:141,1000:141}};
-const st={den:100000,te:'2022',mode:1,img:null,an:null,adj:1,sens:1,anchorFlip:false,box:null,seed:null,ref:'',time:'',fresh:false};
+const st={den:100000,te:'2022',mode:1,img:null,an:null,adj:1,sens:1,anchorFlip:false,box:null,seed:null,ref:'',time:'',fresh:false,gen:0};
 const $=id=>document.getElementById(id);
 const rp=n=>'Rp'+n.toLocaleString('id-ID');
 const fmt=(n,d=1)=>n.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -684,7 +693,9 @@ function prep(){ // perkecil foto sekali saja
 function run(){
   if(!st.img||!pix)return;
   stage.classList.add('busy');$('scanState').textContent='Memindai…';
+  const gen=st.gen;
   setTimeout(()=>{
+    if(gen!==st.gen)return; // dibatalkan oleh Mulai ulang
     try{
       const L=NOTES[st.te][st.den],o={maxPieces:st.mode===2?2:1,sens:st.sens};
       if(st.box){st.an=SCAN.analyze(pix,{L,W:65},{...o,box:st.box,seed:st.seed})}
@@ -795,7 +806,7 @@ function render(){
   $('tbl').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
   const W=[];const L=c.L;
   const q=a.quality||{},odd=q.ar>4||(c.pct<30&&st.mode!==3);
-  if(odd)W.push('Hasil tidak wajar: yang terukur mungkin bukan uang. Pastikan kotak fokus mencakup seluruh uang dengan sedikit ruang di sekelilingnya, ketuk uangnya, atau tekan Ulang.');
+  if(odd)W.push('Hasil tidak wajar: yang terukur mungkin bukan uang. Pastikan kotak fokus mencakup seluruh uang dengan sedikit ruang di sekelilingnya, ketuk uangnya, atau tekan Deteksi.');
   if(a.touchesEdge)W.push('Uang menyentuh tepi kotak fokus atau tepi foto. Perbesar kotak, atau foto ulang dengan jarak dari tepi, agar luas tidak terpotong.');
   if(q.rect<0.82&&st.mode!==3)W.push('Bentuk yang terdeteksi tidak seperti lembaran uang, mungkin menempel benda lain atau bayangan. Jauhkan benda lain dari uang, atur kotak fokus, atau ketuk uangnya.');
   if(q.over>0.04)W.push('Ada pantulan cahaya (silau) di foto. Hindari lampu tepat di atas uang atau miringkan sedikit sumber cahaya.');
@@ -850,6 +861,22 @@ $('adj').oninput=e=>{st.adj=e.target.value/100;$('adjv').textContent=e.target.va
 $('sens').onchange=e=>{st.sens=e.target.value/100;run()};$('sens').oninput=e=>$('sensv').textContent=e.target.value+'%';
 $('flip').onclick=()=>{st.anchorFlip=!st.anchorFlip;draw()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());toast('Ringkasan hasil disalin')}catch(e){toast('Gagal menyalin, coba lagi')}};
+// ----- mulai ulang dari awal -----
+function restart(){
+  st.gen++;Object.assign(st,{den:100000,te:'2022',mode:1,img:null,an:null,adj:1,sens:1,anchorFlip:false,box:null,seed:null,ref:'',time:'',fresh:false});
+  work=pix=pixS=null;drag=null;stage.classList.remove('busy');
+  const cv=$('cv');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);cv.hidden=true;
+  $('drop').hidden=false;$('legend').hidden=true;$('focusHint').hidden=true;$('openAdj').disabled=true;$('resetBox').disabled=true;$('scanState').textContent='Belum ada foto';
+  $('res').hidden=true;$('blank').hidden=false;$('chk').hidden=true;$('warns').innerHTML='';$('tbl').innerHTML='';$('verdict').innerHTML='';$('qr').innerHTML='';
+  for(const i of ['c1','c2','c3'])$(i).checked=false;for(const i of ['s1','s2','file','cam'])$(i).value='';
+  $('serials').hidden=true;$('c3w').hidden=true;
+  for(const c of $('mode').children)c.setAttribute('aria-pressed',c.dataset.m==='1');
+  $('adj').value=100;$('sens').value=100;$('adjv').textContent='100%';$('sensv').textContent='100%';
+  document.querySelectorAll('.sheet').forEach(x=>x.hidden=true);
+  chips();steps(2);window.scrollTo({top:0,behavior:'smooth'});toast('Siap memindai uang baru');
+}
+function askRestart(){if(!st.img){restart();return}openSheet('sheetReset')}
+$('restartTop').onclick=askRestart;$('restart').onclick=askRestart;$('doReset').onclick=restart;
 chips();
 // ===== PWA: service worker + tombol pasang =====
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('SW gagal:',err)))}
