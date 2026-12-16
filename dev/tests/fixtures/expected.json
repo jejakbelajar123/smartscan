@@ -1,0 +1,1012 @@
+[
+ {
+  "file": "foto_uji.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 72.33,
+  "seed": [
+   683.76,
+   659.36
+  ],
+  "pass1": {
+   "pct": 71.81,
+   "areaPx": 354331,
+   "scale": 7.0904,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     111.3,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 53,
+    "contrast": 12.34,
+    "rect": 0.97,
+    "bgLum": 38,
+    "ar": 1.71
+   },
+   "suggest": {
+    "x0": 173.69,
+    "y0": 285.61,
+    "x1": 1193.83,
+    "y1": 1033.12
+   }
+  },
+  "pass2": {
+   "pct": 71.29,
+   "areaPx": 354712,
+   "scale": 7.1201,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     111.1,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 74,
+    "contrast": 12.34,
+    "rect": 0.96,
+    "bgLum": 38,
+    "ar": 1.71
+   },
+   "suggest": {
+    "x0": 171.75,
+    "y0": 284.08,
+    "x1": 1194.34,
+    "y1": 1033.85
+   }
+  },
+  "ms": 1613
+ },
+ {
+  "file": "potret.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 72.33,
+  "seed": [
+   658.87,
+   916.86
+  ],
+  "pass1": {
+   "pct": 71.33,
+   "areaPx": 355180,
+   "scale": 7.1225,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     111.1,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 53,
+    "contrast": 12.33,
+    "rect": 0.96,
+    "bgLum": 38,
+    "ar": 1.71
+   },
+   "suggest": {
+    "x0": 283.88,
+    "y0": 405.43,
+    "x1": 1033.87,
+    "y1": 1428.29
+   }
+  },
+  "pass2": {
+   "pct": 71.76,
+   "areaPx": 354716,
+   "scale": 7.0967,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     111.2,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 74,
+    "contrast": 12.34,
+    "rect": 0.97,
+    "bgLum": 38,
+    "ar": 1.71
+   },
+   "suggest": {
+    "x0": 285.25,
+    "y0": 406.07,
+    "x1": 1033.45,
+    "y1": 1426.78
+   }
+  },
+  "ms": 1254
+ },
+ {
+  "file": "dua.jpg",
+  "L": 151,
+  "maxPieces": 2,
+  "truePct": 100,
+  "seed": [
+   1031,
+   607.5
+  ],
+  "pass1": {
+   "pct": 100.81,
+   "areaPx": 491255,
+   "scale": 7.0462,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 2,
+   "dims": [
+    [
+     75.8,
+     64.9
+    ],
+    [
+     74.9,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 57,
+    "contrast": 12.52,
+    "rect": 1,
+    "bgLum": 38,
+    "ar": 1.17
+   },
+   "suggest": {
+    "x0": 88.6,
+    "y0": 268.6,
+    "x1": 1407.4,
+    "y1": 945.4
+   }
+  },
+  "pass2": {
+   "pct": 100.81,
+   "areaPx": 491255,
+   "scale": 7.0462,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 2,
+   "dims": [
+    [
+     75.8,
+     64.9
+    ],
+    [
+     74.9,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 77,
+    "contrast": 12.52,
+    "rect": 1,
+    "bgLum": 38,
+    "ar": 1.17
+   },
+   "suggest": {
+    "x0": 88.6,
+    "y0": 268.6,
+    "x1": 1407.4,
+    "y1": 945.4
+   }
+  },
+  "ms": 1445
+ },
+ {
+  "file": "tiga.jpg",
+  "L": 151,
+  "maxPieces": 2,
+  "truePct": 100,
+  "seed": [
+   1158,
+   607
+  ],
+  "pass1": {
+   "pct": 90.95,
+   "areaPx": 328513,
+   "scale": 6.0662,
+   "scaleFrom": "panjang",
+   "anchor": "min",
+   "extra": 1,
+   "pieces": 2,
+   "dims": [
+    [
+     75.5,
+     59.3
+    ],
+    [
+     75.5,
+     58.4
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 59,
+    "contrast": 12.52,
+    "rect": 1,
+    "bgLum": 38,
+    "ar": 1.27
+   },
+   "suggest": {
+    "x0": 84.6,
+    "y0": 264.6,
+    "x1": 1451.4,
+    "y1": 949.4
+   }
+  },
+  "pass2": {
+   "pct": 90.95,
+   "areaPx": 328513,
+   "scale": 6.0662,
+   "scaleFrom": "panjang",
+   "anchor": "min",
+   "extra": 1,
+   "pieces": 2,
+   "dims": [
+    [
+     75.5,
+     59.3
+    ],
+    [
+     75.5,
+     58.4
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 78,
+    "contrast": 12.52,
+    "rect": 1,
+    "bgLum": 38,
+    "ar": 1.27
+   },
+   "suggest": {
+    "x0": 84.6,
+    "y0": 264.6,
+    "x1": 1451.4,
+    "y1": 949.4
+   }
+  },
+  "ms": 1373
+ },
+ {
+  "file": "j_gelap.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 75.05,
+  "seed": [
+   407.76,
+   370.49
+  ],
+  "pass1": {
+   "pct": 74.19,
+   "areaPx": 134794,
+   "scale": 4.3024,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     114.8,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 54,
+    "contrast": 11.53,
+    "rect": 0.96,
+    "bgLum": 42,
+    "ar": 1.77
+   },
+   "suggest": {
+    "x0": 91.69,
+    "y0": 145.59,
+    "x1": 723.83,
+    "y1": 595.39
+   }
+  },
+  "pass2": {
+   "pct": 73.85,
+   "areaPx": 134910,
+   "scale": 4.3141,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     114.5,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 71,
+    "contrast": 11.63,
+    "rect": 0.96,
+    "bgLum": 42,
+    "ar": 1.76
+   },
+   "suggest": {
+    "x0": 91.73,
+    "y0": 144.95,
+    "x1": 724.21,
+    "y1": 595.44
+   }
+  },
+  "ms": 966
+ },
+ {
+  "file": "j_kayu_miring_benda.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 75.05,
+  "seed": [
+   407.87,
+   370.45
+  ],
+  "pass1": {
+   "pct": 75.1,
+   "areaPx": 131725,
+   "scale": 4.2272,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     116.1,
+     65
+    ]
+   ],
+   "threshold": 31.913,
+   "quality": {
+    "over": 0,
+    "lum": 88,
+    "contrast": 1.82,
+    "rect": 0.96,
+    "bgLum": 88,
+    "ar": 1.79
+   },
+   "suggest": {
+    "x0": 93.9,
+    "y0": 148.32,
+    "x1": 721.83,
+    "y1": 592.58
+   }
+  },
+  "pass2": {
+   "pct": 73.76,
+   "areaPx": 130176,
+   "scale": 4.2404,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     120.5,
+     65
+    ]
+   ],
+   "threshold": 28.05,
+   "quality": {
+    "over": 0,
+    "lum": 85,
+    "contrast": 1.87,
+    "rect": 0.87,
+    "bgLum": 77,
+    "ar": 1.85
+   },
+   "suggest": {
+    "x0": 71.81,
+    "y0": 142.03,
+    "x1": 724.62,
+    "y1": 595.75
+   }
+  },
+  "ms": 841
+ },
+ {
+  "file": "j_kain.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 70.04,
+  "seed": [
+   391.97,
+   367.94
+  ],
+  "pass1": {
+   "pct": 69.92,
+   "areaPx": 123809,
+   "scale": 4.2473,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     107.9,
+     65
+    ]
+   ],
+   "threshold": 36.316,
+   "quality": {
+    "over": 0,
+    "lum": 115,
+    "contrast": 3.47,
+    "rect": 0.96,
+    "bgLum": 118,
+    "ar": 1.66
+   },
+   "suggest": {
+    "x0": 97.3,
+    "y0": 150.85,
+    "x1": 686.64,
+    "y1": 585.04
+   }
+  },
+  "pass2": {
+   "pct": 69.55,
+   "areaPx": 123771,
+   "scale": 4.2582,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     107.7,
+     65
+    ]
+   ],
+   "threshold": 37.681,
+   "quality": {
+    "over": 0,
+    "lum": 111,
+    "contrast": 3.33,
+    "rect": 0.96,
+    "bgLum": 118,
+    "ar": 1.66
+   },
+   "suggest": {
+    "x0": 96.68,
+    "y0": 150.29,
+    "x1": 686.67,
+    "y1": 585.31
+   }
+  },
+  "ms": 412
+ },
+ {
+  "file": "j_sangat_gelap.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 75.05,
+  "seed": [
+   407.88,
+   370.38
+  ],
+  "pass1": {
+   "pct": 73.55,
+   "areaPx": 133082,
+   "scale": 4.2936,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     114.9,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 15,
+    "contrast": 3.14,
+    "rect": 0.96,
+    "bgLum": 12,
+    "ar": 1.77
+   },
+   "suggest": {
+    "x0": 91.93,
+    "y0": 145.52,
+    "x1": 723.83,
+    "y1": 595.24
+   }
+  },
+  "pass2": {
+   "pct": 74.22,
+   "areaPx": 133039,
+   "scale": 4.2734,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     115.2,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 20,
+    "contrast": 3.18,
+    "rect": 0.96,
+    "bgLum": 12,
+    "ar": 1.77
+   },
+   "suggest": {
+    "x0": 92.25,
+    "y0": 146.46,
+    "x1": 722.61,
+    "y1": 594.82
+   }
+  },
+  "ms": 400
+ },
+ {
+  "file": "j_putih_silau.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 80.05,
+  "seed": [
+   423.64,
+   372.46
+  ],
+  "pass1": {
+   "pct": 76.91,
+   "areaPx": 137230,
+   "scale": 4.2637,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     122.8,
+     65
+    ]
+   ],
+   "threshold": 29.159,
+   "quality": {
+    "over": 0.009,
+    "lum": 202,
+    "contrast": 7.81,
+    "rect": 0.93,
+    "bgLum": 223,
+    "ar": 1.89
+   },
+   "suggest": {
+    "x0": 90.07,
+    "y0": 143.8,
+    "x1": 757.21,
+    "y1": 601.13
+   }
+  },
+  "pass2": {
+   "pct": 76.27,
+   "areaPx": 137298,
+   "scale": 4.2826,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     122.5,
+     65
+    ]
+   ],
+   "threshold": 29.151,
+   "quality": {
+    "over": 0.02,
+    "lum": 175,
+    "contrast": 7.81,
+    "rect": 0.93,
+    "bgLum": 223,
+    "ar": 1.89
+   },
+   "suggest": {
+    "x0": 88.82,
+    "y0": 142.54,
+    "x1": 757.53,
+    "y1": 601.47
+   }
+  },
+  "ms": 691
+ },
+ {
+  "file": "j_bayangan_benda.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 75.05,
+  "seed": [
+   408.25,
+   375.25
+  ],
+  "pass1": {
+   "pct": 73.5,
+   "areaPx": 142101,
+   "scale": 4.4382,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     111.4,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 53,
+    "contrast": 11.36,
+    "rect": 0.98,
+    "bgLum": 42,
+    "ar": 1.71
+   },
+   "suggest": {
+    "x0": 90.96,
+    "y0": 145.48,
+    "x1": 725.53,
+    "y1": 605.02
+   }
+  },
+  "pass2": {
+   "pct": 73.53,
+   "areaPx": 142138,
+   "scale": 4.438,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     111.6,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0,
+    "lum": 69,
+    "contrast": 11.06,
+    "rect": 0.98,
+    "bgLum": 40,
+    "ar": 1.72
+   },
+   "suggest": {
+    "x0": 90.12,
+    "y0": 145.31,
+    "x1": 725.44,
+    "y1": 604.69
+   }
+  },
+  "ms": 563
+ },
+ {
+  "file": "j_abu_di_kayu.jpg",
+  "L": 126,
+  "maxPieces": 1,
+  "truePct": 80.05,
+  "seed": [
+   433.26,
+   373.68
+  ],
+  "pass1": {
+   "pct": 79.47,
+   "areaPx": 119006,
+   "scale": 4.2761,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     102.7,
+     65
+    ]
+   ],
+   "threshold": 25.243,
+   "quality": {
+    "over": 0,
+    "lum": 106,
+    "contrast": 4.03,
+    "rect": 0.96,
+    "bgLum": 96,
+    "ar": 1.58
+   },
+   "suggest": {
+    "x0": 150.06,
+    "y0": 159.3,
+    "x1": 716.45,
+    "y1": 588.07
+   }
+  },
+  "pass2": {
+   "pct": 79.19,
+   "areaPx": 118986,
+   "scale": 4.2833,
+   "scaleFrom": "lebar",
+   "anchor": "max",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     102.3,
+     65
+    ]
+   ],
+   "threshold": 25.046,
+   "quality": {
+    "over": 0,
+    "lum": 124,
+    "contrast": 4.13,
+    "rect": 0.96,
+    "bgLum": 98,
+    "ar": 1.57
+   },
+   "suggest": {
+    "x0": 150.86,
+    "y0": 159.55,
+    "x1": 716.4,
+    "y1": 588.64
+   }
+  },
+  "ms": 405
+ },
+ {
+  "file": "j_terang_miring.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 75.05,
+  "seed": [
+   407.69,
+   370.19
+  ],
+  "pass1": {
+   "pct": 74.05,
+   "areaPx": 135245,
+   "scale": 4.3136,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     114.5,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0.001,
+    "lum": 66,
+    "contrast": 14.11,
+    "rect": 0.96,
+    "bgLum": 52,
+    "ar": 1.76
+   },
+   "suggest": {
+    "x0": 91.44,
+    "y0": 144.88,
+    "x1": 723.95,
+    "y1": 595.49
+   }
+  },
+  "pass2": {
+   "pct": 74.01,
+   "areaPx": 135084,
+   "scale": 4.3122,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     114.5,
+     65
+    ]
+   ],
+   "threshold": 13.09,
+   "quality": {
+    "over": 0.003,
+    "lum": 81,
+    "contrast": 13.13,
+    "rect": 0.96,
+    "bgLum": 49,
+    "ar": 1.76
+   },
+   "suggest": {
+    "x0": 91.39,
+    "y0": 144.77,
+    "x1": 723.97,
+    "y1": 595.76
+   }
+  },
+  "ms": 477
+ },
+ {
+  "file": "j_kain_gelap_silau.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 70.04,
+  "seed": [
+   391.77,
+   368.12
+  ],
+  "pass1": {
+   "pct": 70.01,
+   "areaPx": 123985,
+   "scale": 4.2477,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     107.8,
+     65
+    ]
+   ],
+   "threshold": 14.619,
+   "quality": {
+    "over": 0,
+    "lum": 33,
+    "contrast": 2.43,
+    "rect": 0.96,
+    "bgLum": 33,
+    "ar": 1.66
+   },
+   "suggest": {
+    "x0": 97.44,
+    "y0": 151.43,
+    "x1": 686.09,
+    "y1": 584.8
+   }
+  },
+  "pass2": {
+   "pct": 69.34,
+   "areaPx": 124228,
+   "scale": 4.2725,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     107.4,
+     65
+    ]
+   ],
+   "threshold": 14.207,
+   "quality": {
+    "over": 0,
+    "lum": 32,
+    "contrast": 2.47,
+    "rect": 0.96,
+    "bgLum": 33,
+    "ar": 1.65
+   },
+   "suggest": {
+    "x0": 96.67,
+    "y0": 150.26,
+    "x1": 686.61,
+    "y1": 585.84
+   }
+  },
+  "ms": 422
+ },
+ {
+  "file": "j_kayu_70.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 70.04,
+  "seed": [
+   391.8,
+   368.22
+  ],
+  "pass1": {
+   "pct": 69.8,
+   "areaPx": 123894,
+   "scale": 4.2527,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     107.9,
+     65
+    ]
+   ],
+   "threshold": 21.765,
+   "quality": {
+    "over": 0,
+    "lum": 90,
+    "contrast": 2.55,
+    "rect": 0.95,
+    "bgLum": 86,
+    "ar": 1.66
+   },
+   "suggest": {
+    "x0": 96.85,
+    "y0": 150.79,
+    "x1": 686.75,
+    "y1": 585.64
+   }
+  },
+  "pass2": {
+   "pct": 69.68,
+   "areaPx": 123745,
+   "scale": 4.2537,
+   "scaleFrom": "lebar",
+   "anchor": "min",
+   "extra": 0,
+   "pieces": 1,
+   "dims": [
+    [
+     108,
+     65
+    ]
+   ],
+   "threshold": 20.522,
+   "quality": {
+    "over": 0,
+    "lum": 84,
+    "contrast": 2.5,
+    "rect": 0.95,
+    "bgLum": 81,
+    "ar": 1.66
+   },
+   "suggest": {
+    "x0": 96.14,
+    "y0": 150.22,
+    "x1": 687.22,
+    "y1": 586.26
+   }
+  },
+  "ms": 437
+ }
+]

@@ -1,0 +1,6 @@
+# hanya file aplikasi yang disajikan; sumber & dokumen tidak ikut deploy
+dev/
+docs/
+engine/
+CLAUDE.md
+README.md

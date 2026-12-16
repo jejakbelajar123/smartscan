@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PINTAR Smart-Scan</title>
+<meta name="claude:search" content="Alat pra-asesmen uang rupiah kertas rusak bergaya aplikasi perbankan: pilih pecahan, foto atau unggah uang, lalu alat mengukur luas, panjang dan lebar sisa fisik serta persentase keutuhan terhadap ukuran asli. Hasil tampil sebagai struk bukti pra-asesmen dengan status layak, zona batas atau tidak layak, checklist syarat dan QR ringkasan. Tampilan biru dengan bar aksi kamera di bawah, mirip aplikasi mobile banking.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: aplikasi layanan perbankan resmi — tenang, rapi, meyakinkan, berbahasa Indonesia baku yang ramah.
+   IDEA: struk bukti transaksi bank + pola guilloche pengaman uang kertas di header biru.
+   PICTURE: penampil foto uang dengan overlay ukur; hasil sebagai struk "Bukti Pra-Asesmen".
+   COLOUR and TYPE: biru BI #0072C6 → navy #062a5c dominan, putih, emas #c9a227 sebagai aksen tipis; Plus Jakarta Sans.
+   LAYOUT: header gradasi + kartu menumpuk; HP satu kolom dengan bar aksi di bawah; laptop dua kolom. */
+:root{color-scheme:light dark;--bi:#0072C6;--bi2:#0a4a8f;--navy:#062a5c;--gold:#c9a227;
+--bg:light-dark(#eef2f8,#08101d);--card:light-dark(#fff,#101b2d);--ink:light-dark(#0f1d33,#e7eef9);--mut:light-dark(#5b6a80,#94a3ba);--line:light-dark(#e2e8f1,#1f2e47);--soft:light-dark(#eaf3fc,#0f2440);--tint:light-dark(#0072C6,#5fb0ff);
+--ok:light-dark(#0b8a4c,#3fd08a);--warn:light-dark(#b26a00,#ffbd55);--bad:light-dark(#c62828,#ff7a72);--sh:0 1px 2px #0b1f4012,0 8px 24px #0b1f4014}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></symbol>
+  <symbol id="i-sld" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-rot" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.6 2.6L16.5 9"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-shd" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><path d="M3 6h7l-2 3 2 3-2 3 2 3H3z"/><path d="M14 6h7v12h-7l2-3-2-3 2-3z"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.2.3 1.5 1.2 2.7 2.5 2.7z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-flat" viewBox="0 0 24 24"><path d="M3 17h18"/><rect x="6" y="11" width="12" height="4" rx="1"/><path d="M3 21h18"/></symbol>
+  <symbol id="i-q" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+</svg>
+
+<style>
+.hero{position:relative;color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(4vw,16px) 64px;
+ background:repeating-radial-gradient(circle at 88% 12%,#ffffff12 0 1px,transparent 1px 10px),repeating-radial-gradient(circle at 6% 120%,#ffffff0d 0 1px,transparent 1px 12px),linear-gradient(135deg,var(--bi) 0%,var(--bi2) 52%,var(--navy) 100%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.7}
+.bar1,.herob{max-width:1180px;margin:0 auto}
+.bar1{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--bi);box-shadow:0 4px 12px #0003}
+.logo svg{width:24px;height:24px}
+.brand b{display:block;font-size:17px;line-height:1.1;font-weight:800;letter-spacing:.1px}.brand span{font-size:12.5px;opacity:.85}
+.hbtn{margin-left:auto;display:flex;gap:8px;align-items:center}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;display:grid;place-items:center}
+.inst{height:44px;border-radius:12px;border:0;background:var(--gold);color:#1b1400;font-weight:800;padding:0 14px;display:flex;gap:6px;align-items:center}
+.tag{font-size:11.5px;border:1px solid #ffffff4d;border-radius:99px;padding:4px 10px;white-space:nowrap}
+.herob{margin-top:22px}
+.greet{font-size:14px;opacity:.85}
+.herob h1{margin:2px 0 4px;font-size:clamp(22px,3.2vw,30px);line-height:1.15;font-weight:800;text-wrap:balance}
+.herob p{margin:0;opacity:.85;max-width:60ch;font-size:14.5px}
+.steps{display:flex;gap:6px;margin-top:18px;max-width:520px}
+.steps li{list-style:none;flex:1;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;opacity:.6}
+.steps li i{width:26px;height:26px;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;font-style:normal;font-size:12.5px;flex:none}
+.steps li.on{opacity:1}.steps li.on i{background:#fff;color:var(--bi2)}
+.steps li.done{opacity:1}.steps li.done i{background:var(--gold);border-color:var(--gold);color:#1b1400}
+.steps li+li::before{content:"";flex:0 0 14px;height:1.5px;background:#ffffff66;margin-right:2px}
+@media(max-width:600px){.tag{display:none}.inst{width:44px;padding:0;justify-content:center}.inst span{display:none}.brand b{white-space:nowrap}.brand span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.steps li span{display:none}.steps{max-width:240px}}
+</style>
+<header class="hero">
+  <div class="bar1">
+    <div class="logo"><svg class="i"><use href="#i-shd"/></svg></div>
+    <div class="brand"><b>PINTAR Smart-Scan</b><span>Pra-asesmen Uang Rupiah Rusak</span></div>
+    <div class="hbtn">
+      <span class="tag">Prototipe internal</span>
+      <button class="inst" id="btnInstall" hidden aria-label="Pasang aplikasi" title="Pasang aplikasi"><svg class="i"><use href="#i-dl"/></svg><span>Pasang</span></button>
+      <button class="ib" id="helpTop" aria-label="Panduan" title="Panduan"><svg class="i"><use href="#i-q"/></svg></button>
+    </div>
+  </div>
+  <div class="herob">
+    <div class="greet" id="greet">Selamat datang</div>
+    <h1>Cek kelayakan tukar uang rusak</h1>
+    <p>Foto uang Anda, ketahui keutuhan fisiknya terhadap batas 2/3 sebelum datang ke loket kas.</p>
+    <ol class="steps" id="steps" style="padding:0"><li class="done" data-s="1"><i>1</i><span>Pilih uang</span></li><li class="on" data-s="2"><i>2</i><span>Pindai</span></li><li data-s="3"><i>3</i><span>Hasil</span></li></ol>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:1180px;margin:-44px auto 0;padding:0 max(4vw,14px) 28px;position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.col{display:grid;gap:18px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding-bottom:120px}}
+.card{background:var(--card);border-radius:18px;box-shadow:var(--sh);border:1px solid var(--line);padding:18px}
+.ch{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.ch h2{font-size:16px;margin:0;font-weight:800}.ch .n{width:26px;height:26px;border-radius:8px;background:var(--soft);color:var(--tint);font-weight:800;font-size:13px;display:grid;place-items:center}
+.ch .st{margin-left:auto;font-size:12px;font-weight:700;color:var(--mut)}
+.lbl{font-size:12.5px;font-weight:700;color:var(--mut);margin:14px 0 8px}
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:420px){.dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.den{position:relative;min-height:60px;border-radius:12px;border:1.5px solid var(--line);background:transparent;padding:8px 6px;text-align:center;line-height:1.2}
+.den b{display:block;font-size:14px;font-weight:800;white-space:nowrap}.den small{font-size:11px;color:var(--mut)}
+.den[aria-pressed=true]{border-color:var(--tint);background:var(--soft)}
+.den[aria-pressed=true]::after{content:"";position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:var(--tint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat;border:2px solid var(--card)}
+.seg{display:flex;background:light-dark(#eef2f7,#0b1526);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:700;font-size:13.5px;color:var(--mut);display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 8px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--tint);box-shadow:0 1px 4px #0b1f4026}
+.seg.kond button{flex-direction:column;gap:2px;font-size:12.5px;line-height:1.15;min-height:58px}
+.ibanner{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;position:relative;border:1.5px solid light-dark(#cfe3f7,#1d3a5e);background:linear-gradient(135deg,light-dark(#f3f9ff,#0f2036),var(--card))}
+.ilogo{width:46px;height:46px;border-radius:13px;background:linear-gradient(145deg,var(--bi),var(--navy));color:#fff;display:grid;place-items:center;flex:none}
+.ilogo svg{width:24px;height:24px}
+.itxt{flex:1}.itxt b{display:block;font-size:14.5px}.itxt span{display:block;font-size:12.5px;color:var(--mut);line-height:1.4}
+.ibtn{min-height:44px;flex:none;padding:0 16px;font-size:14px}
+.ix{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;background:transparent;color:var(--mut);display:grid;place-items:center;border-radius:8px}
+.ix svg{width:16px;height:16px}
+@media(max-width:420px){.ibanner{flex-wrap:wrap}.itxt{flex:1 1 calc(100% - 70px);padding-right:18px}.ibtn{width:100%}}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--soft);color:light-dark(#0b3a6b,#b9d8ff);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:14px}
+.note svg{color:var(--tint);margin-top:1px}
+</style>
+<main class="wrap">
+<div class="col">
+  <section class="card ibanner" id="instBanner" hidden aria-label="Pasang aplikasi">
+    <div class="ilogo"><svg class="i"><use href="#i-shd"/></svg></div>
+    <div class="itxt"><b>Pasang aplikasi di HP</b><span>Buka langsung dari layar utama, lebih cepat, dan tetap bisa dipakai tanpa internet.</span></div>
+    <button class="btn p ibtn" id="bannerInstall"><svg class="i"><use href="#i-dl"/></svg>Pasang</button>
+    <button class="ix" id="bannerClose" aria-label="Tutup"><svg class="i"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </section>
+  <section class="card" aria-labelledby="t1">
+    <div class="ch"><span class="n">1</span><h2 id="t1">Pilih uang</h2></div>
+    <div class="lbl" style="margin-top:0">Pecahan</div>
+    <div class="dgrid" id="denoms"></div>
+    <div class="lbl">Tahun emisi</div>
+    <div class="seg" id="emisi"></div>
+    <div class="lbl">Kondisi uang</div>
+    <div class="seg kond" id="mode">
+      <button data-m="1" aria-pressed="true"><svg class="i"><use href="#i-note"/></svg>Satu kesatuan</button>
+      <button data-m="2" aria-pressed="false"><svg class="i"><use href="#i-split"/></svg>Terbelah 2</button>
+      <button data-m="3" aria-pressed="false"><svg class="i"><use href="#i-fire"/></svg>Terbakar</button>
+    </div>
+    <div class="note"><svg class="i"><use href="#i-info"/></svg><span id="sizeinfo"></span></div>
+  </section>
+
+<style>
+.pre{display:flex;gap:10px;align-items:flex-start;background:light-dark(#fff6e5,#2e2210);color:light-dark(#6b4300,#ffd699);border:1px solid light-dark(#f6deb0,#4a3714);border-radius:12px;padding:10px 12px;font-size:13px;margin:0 0 12px}
+.pre svg{color:var(--warn);margin-top:1px}.pre b{color:light-dark(#4d3000,#ffe2b3)}
+.stage{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;max-height:70vh;margin:0 auto;transition:aspect-ratio .2s;background:#0b1424;display:grid;place-items:center}
+.stage canvas{width:100%;height:100%;object-fit:contain;display:block;touch-action:none;cursor:crosshair}
+.empty{position:absolute;inset:0;width:100%;border:0;font:inherit;display:grid;place-items:center;text-align:center;color:#d7e3f4;padding:18px;cursor:pointer;
+ background:repeating-radial-gradient(circle at 50% 40%,#ffffff08 0 1px,transparent 1px 14px)}
+.empty svg.ill{width:min(70%,320px);height:auto}
+.empty b{display:block;font-size:16px;margin-top:8px}.empty span{font-size:13px;opacity:.75}
+.scan{position:absolute;inset:0;display:none;place-items:center;background:#06142a66;color:#fff;font-weight:700;font-size:14px}
+.scan::before{content:"";position:absolute;left:0;right:0;height:3px;top:0;background:linear-gradient(90deg,transparent,#7cc4ff,transparent);box-shadow:0 0 16px #7cc4ff;animation:sw 1s ease-in-out infinite alternate}
+@keyframes sw{to{top:calc(100% - 3px)}}
+.busy .scan{display:grid}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.fhint{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:13px;color:var(--mut)}.fhint b{color:var(--ink)}
+/* bar aksi: di laptop menyatu dengan kartu, di HP menempel di bawah layar */
+.abar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;margin:16px -18px -18px;padding:10px 8px 12px;border-top:1px solid var(--line);background:light-dark(#f7f9fc,#0c1628);border-radius:0 0 18px 18px}
+.ab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:var(--mut);min-height:52px;justify-content:flex-end;padding:4px 0}
+.ab:disabled{opacity:.4;cursor:default}
+.ab.fab span{margin-top:2px}
+.fab .ring{width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,var(--bi),var(--navy));color:#fff;display:grid;place-items:center;box-shadow:0 6px 16px #0072c655,0 0 0 4px var(--card);margin-top:-30px}
+.fab .ring svg{width:26px;height:26px}
+.ab.fab{color:var(--tint)}
+@media(max-width:900px){
+ .stage{max-height:calc(100vh - 210px)}
+ .abar{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:18px 18px 0 0;background:var(--card);box-shadow:0 -6px 24px #0b1f4024;padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+}
+</style>
+  <section class="card" aria-labelledby="t2">
+    <div class="ch"><span class="n">2</span><h2 id="t2">Pindai uang</h2><span class="st" id="scanState">Belum ada foto</span></div>
+    <div class="pre"><svg class="i"><use href="#i-warn"/></svg><span><b>Penting sebelum memfoto atau mengunggah:</b> letakkan uang di <b>latar yang rata</b> (meja datar, tidak bergelombang) dan pastikan <b>cahaya stabil</b>, merata, tanpa silau atau bayangan.</span></div>
+    <div class="stage" id="stage">
+      <canvas id="cv" hidden></canvas>
+      <button type="button" class="empty" id="drop">
+        <div>
+          <svg class="ill" viewBox="0 0 320 170" aria-hidden="true">
+            <rect x="6" y="6" width="308" height="158" rx="12" fill="#132139" stroke="#26385a"/>
+            <g transform="rotate(-5 160 85)">
+              <rect x="62" y="44" width="170" height="78" rx="4" fill="#2a5fa8"/>
+              <path d="M232 44v78h-26l10-14-8-16 12-14-9-16 10-18z" fill="#132139"/>
+              <rect x="74" y="56" width="46" height="54" rx="3" fill="#ffffff26"/><circle cx="170" cy="83" r="16" fill="#ffffff2e"/>
+              <rect x="62" y="44" width="190" height="78" rx="4" fill="none" stroke="#c9a227" stroke-width="2" stroke-dasharray="7 6"/>
+            </g>
+            <g stroke="#7cc4ff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M30 30v-12h12M290 30v-12h-12M30 140v12h12M290 140v12h-12"/></g>
+          </svg>
+          <b>Belum ada foto uang</b>
+          <span>Ketuk di sini atau tombol Kamera di bawah</span>
+        </div>
+      </button>
+      <div class="scan">Memindai uang…</div>
+    </div>
+    <div class="legend" id="legend" hidden><span><i style="background:#2fd0c8"></i>Fisik terdeteksi</span><span><i style="border:2px dashed #c9a227"></i>Ukuran asli</span><span><i style="border:2px solid #7cc4ff"></i>Bingkai ukur</span><span><i style="border:2px dashed #fff;background:#0b1424"></i>Kotak fokus</span></div>
+    <div class="fhint" id="focusHint" hidden><svg class="i" style="color:var(--tint)"><use href="#i-info"/></svg><span>Hasil kurang tepat? <b>Geser sudut kotak putih</b> agar hanya berisi uang, atau <b>ketuk uangnya</b>.</span></div>
+    <nav class="abar" aria-label="Aksi pindai">
+      <button class="ab" id="openGuide"><svg class="i"><use href="#i-book"/></svg>Panduan</button>
+      <button class="ab" id="pickFile"><svg class="i"><use href="#i-img"/></svg>Galeri</button>
+      <button class="ab fab" id="pickCam"><span class="ring"><svg class="i"><use href="#i-cam"/></svg></span><span>Kamera</span></button>
+      <button class="ab" id="openAdj" disabled><svg class="i"><use href="#i-sld"/></svg>Koreksi</button>
+      <button class="ab" id="restart"><svg class="i"><use href="#i-rot"/></svg>Mulai ulang</button>
+    </nav>
+    <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="file" accept="image/*" hidden>
+  </section>
+</div>
+
+<style>
+.rcpt{padding:0;overflow:hidden;position:relative}
+.rtop{padding:22px 18px 16px;text-align:center;border-bottom:1.5px dashed var(--line)}
+.sico{width:58px;height:58px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;color:#fff}
+.sico svg{width:30px;height:30px}
+.rtitle{font-size:17px;font-weight:800;margin:0}
+.rsub{font-size:12.5px;color:var(--mut);margin-top:2px}
+.pct{font-size:clamp(40px,6vw,52px);font-weight:800;line-height:1;margin:14px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.pl{font-size:12.5px;color:var(--mut)}
+.meter{position:relative;height:10px;border-radius:99px;background:var(--line);margin:16px 6px 24px}
+.meter>div{height:100%;border-radius:99px;transition:width .5s}
+.meter .th{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);left:66.67%}
+.meter .th span{position:absolute;top:20px;left:-22px;font-size:11px;color:var(--mut);white-space:nowrap}
+.rbody{padding:14px 18px 18px}
+.rows{display:grid;gap:0}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.rows div:last-child{border-bottom:0}
+.rows span{color:var(--mut)}.rows b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.ref{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--mut);margin-top:10px;flex-wrap:wrap}
+.ref b{color:var(--ink);font-weight:700;letter-spacing:.3px}
+.rcpt::after{content:"";display:block;height:12px;background:radial-gradient(circle at 8px 12px,var(--bg) 6px,transparent 6.5px) 0 0/16px 12px repeat-x}
+.warns{display:grid;gap:8px;margin-top:12px}
+.wb{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:13px;background:light-dark(#fff6e5,#2e2210);color:light-dark(#7a4a00,#ffcf85)}
+.wb svg{color:var(--warn);margin-top:1px}
+.verdict{display:flex;gap:10px;align-items:flex-start;margin:0 0 8px;padding:12px 14px;border-radius:14px;font-weight:600;font-size:13.5px}
+.btn{min-height:50px;border-radius:14px;border:0;font-weight:800;font-size:14.5px;display:flex;gap:8px;align-items:center;justify-content:center;text-decoration:none;padding:0 14px}
+.btn.p{background:linear-gradient(135deg,var(--bi),var(--bi2));color:#fff;box-shadow:0 6px 16px #0072c640}
+.btn.o{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.d{background:var(--bad);color:#fff}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin-top:16px}
+.tg{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer;font-size:14px}.tg span{flex:1}
+.tg input{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:99px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s;margin:0}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.tg input:checked{background:var(--tint)}.tg input:checked::after{transform:translateX(20px)}
+.blank{padding:34px 18px;text-align:center;color:var(--mut)}
+.blank svg{width:44px;height:44px;color:var(--line);margin-bottom:8px;stroke-width:1.5}
+.blank b{display:block;color:var(--ink);font-size:15px}
+</style>
+<div class="col">
+  <section class="card rcpt" id="rcpt" aria-labelledby="t3">
+    <div class="blank" id="blank"><svg class="i"><use href="#i-shd"/></svg><b id="t3">Bukti pra-asesmen</b>Hasil pengukuran akan tampil di sini setelah uang dipindai.</div>
+    <div id="res" hidden>
+      <div class="rtop">
+        <div class="sico" id="sico"></div>
+        <p class="rtitle" id="pill">–</p>
+        <div class="rsub" id="rsub"></div>
+        <div class="pct" id="pct">–</div>
+        <div class="pl">Keutuhan fisik terhadap ukuran asli</div>
+        <div class="meter"><div id="bar"></div><i class="th"><span>batas 2/3</span></i></div>
+      </div>
+      <div class="rbody">
+        <div class="verdict" id="verdict"></div>
+        <div class="rows" id="tbl"></div>
+        <div class="warns" id="warns"></div>
+        <div class="ref"><span>No. referensi <b id="refno">–</b></span><span id="reftime"></span></div>
+      </div>
+    </div>
+  </section>
+  <p style="font-size:12px;color:var(--mut);margin:0 4px">Estimasi berdasarkan foto, bukan keputusan penggantian. Penilaian akhir oleh petugas Bank Indonesia sesuai PBI No. 3 Tahun 2026 Pasal 79: uang kertas yang berlubang, hilang sebagian, robek atau mengerut diganti bila fisiknya lebih besar dari 2/3 ukuran asli, tidak dirusak dengan sengaja, ciri keasliannya dikenali, dan masih satu kesatuan (nomor seri boleh tidak lengkap) atau terpisah dengan kedua nomor seri lengkap dan sama. Uang terbakar sebagian diganti bila keasliannya masih dapat dikenali menurut penelitian BI.</p>
+</div>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center;background:#04102266;animation:fd .2s}
+.panel{background:var(--card);width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:22px 22px 0 0;padding:10px 20px calc(20px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@media(min-width:901px){.sheet{align-items:center}.panel{border-radius:20px}}
+.sheet.clear{background:transparent}.sheet.clear .panel{box-shadow:0 -8px 30px #0b1f4033;max-height:58vh}
+@media(min-width:901px){.sheet.clear{align-items:flex-end;justify-content:flex-start;padding:20px}.sheet.clear .panel{width:420px}}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.panel h3{margin:0 0 4px;font-size:18px;font-weight:800}
+.panel .sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.tips{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tips li{display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.tips li i svg{width:18px;height:18px}
+.tips li i{flex:none;width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--tint);font-style:normal;font-weight:800;display:grid;place-items:center;font-size:13px}
+.tips b{display:block}
+.rng{display:grid;gap:4px;margin:14px 0}
+.rng label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.rng input{width:100%;accent-color:var(--bi);height:32px}
+.rng small{color:var(--mut);font-size:12.5px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fd{from{opacity:0}}
+.seeres{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));z-index:19;border:0;border-radius:99px;padding:10px 18px 10px 14px;min-height:44px;font-weight:800;font-size:14px;color:#fff;display:flex;gap:8px;align-items:center;box-shadow:0 8px 22px #0b1f4040;animation:up .25s ease-out}
+.seeres svg{width:22px;height:22px}
+@media(min-width:901px){.seeres{display:none!important}}
+.toast{white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0f1d33;color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:50;box-shadow:0 8px 24px #0005;animation:fd .2s}
+@media(min-width:901px){.toast{bottom:28px}}
+</style>
+<div class="sheet" id="sheetGuide" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g1">
+  <div class="grab"></div><h3 id="g1">Panduan memfoto uang</h3><p class="sub">Ikuti langkah ini agar hasil pengukuran paling akurat.</p>
+  <ol class="tips">
+    <li><i>1</i><span><b>Ratakan uang</b>Uang yang terlipat atau kusut diratakan dulu agar luasnya tidak berkurang.</span></li>
+    <li><i>2</i><span><b>Latar rata dan kontras</b>Letakkan di permukaan yang rata (meja datar). Paling akurat di latar gelap polos; meja kayu atau kain bermotif tetap bisa dibaca asal rata.</span></li>
+    <li><i>3</i><span><b>Cahaya stabil, foto dari atas</b>Cahaya merata dan tidak berkedip, tanpa silau atau bayangan. Posisikan HP sejajar uang.</span></li>
+    <li><i>4</i><span><b>Jauhkan benda lain</b>Uang jangan menempel benda lain dan jangan menyentuh tepi foto.</span></li>
+    <li><i>5</i><span><b>Uang terbelah 2</b>Pilih kondisi “Terbelah 2”, letakkan kedua bagian berdampingan dengan sedikit jarak.</span></li>
+    <li><i>6</i><span><b>Koreksi bila perlu</b>Geser sudut kotak putih atau ketuk uangnya. Tombol Mulai ulang menghapus semua dan kembali ke awal.</span></li>
+  </ol>
+  <button class="btn p" style="width:100%;margin-top:18px" data-close>Mengerti</button>
+</div></div>
+<div class="sheet clear" id="sheetAdj" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g2">
+  <div class="grab"></div><h3 id="g2">Koreksi pengukuran</h3><p class="sub">Gunakan bila garis emas belum pas dengan sisi asli uang yang utuh.</p>
+  <div class="rng"><label for="adj">Koreksi skala <b id="adjv">100%</b></label><input type="range" id="adj" min="90" max="110" step="0.5" value="100"></div>
+  <div class="rng"><label for="sens">Sensitivitas deteksi <b id="sensv">100%</b></label><input type="range" id="sens" min="60" max="140" step="5" value="100"><small>Naikkan bila bagian uang tidak terdeteksi, turunkan bila latar ikut terdeteksi.</small></div>
+  <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn s" id="flip"><svg class="i"><use href="#i-rot"/></svg>Balik sisi</button><button class="btn p" data-close>Selesai</button></div>
+</div></div>
+<div class="sheet" id="instHelp" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g3">
+  <div class="grab"></div><h3 id="g3">Pasang aplikasi di HP</h3><p class="sub" id="instSub">Ikuti langkah berikut untuk menambahkan PINTAR Smart-Scan ke layar utama.</p>
+  <ol class="tips" id="instSteps"></ol>
+  <button class="btn p" style="width:100%;margin-top:18px" data-close>Mengerti</button>
+</div></div>
+<div class="sheet" id="sheetPre" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g5">
+  <div class="grab"></div><h3 id="g5">Sebelum memfoto uang</h3><p class="sub">Agar hasil pengukuran akurat, pastikan kondisi berikut terpenuhi.</p>
+  <ul class="tips">
+    <li><i><svg class="i"><use href="#i-flat"/></svg></i><span><b>Latar yang rata</b>Letakkan uang di permukaan datar dan rata seperti meja, bukan di kasur, pangkuan, atau kain yang bergelombang. Latar gelap polos paling akurat.</span></li>
+    <li><i><svg class="i"><use href="#i-sun"/></svg></i><span><b>Cahaya yang stabil</b>Cahaya merata dan tidak berkedip. Hindari lampu tepat di atas uang (silau), bayangan tangan atau HP, dan tempat yang terlalu gelap.</span></li>
+    <li><i><svg class="i"><use href="#i-note"/></svg></i><span><b>Uang diratakan, foto dari atas</b>Ratakan lipatan, posisikan HP sejajar uang, dan beri jarak dari tepi foto.</span></li>
+  </ul>
+  <label class="tg" style="border:0;padding:14px 0 4px"><span>Jangan tampilkan lagi</span><input type="checkbox" id="preSkip"></label>
+  <div class="btns" style="grid-template-columns:1fr 1.4fr"><button class="btn o" data-close>Batal</button><button class="btn p" id="preGo"><svg class="i"><use href="#i-cam"/></svg><span id="preGoT">Buka kamera</span></button></div>
+</div></div>
+<div class="sheet" id="sheetReset" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g4">
+  <div class="grab"></div><h3 id="g4">Mulai ulang dari awal?</h3><p class="sub">Foto, hasil pengukuran, dan pilihan pecahan akan dihapus. Tindakan ini tidak bisa dibatalkan.</p>
+  <div class="btns" style="grid-template-columns:1fr 1fr"><button class="btn o" data-close>Batal</button><button class="btn d" id="doReset"><svg class="i"><use href="#i-rot"/></svg>Mulai ulang</button></div>
+</div></div>
+<button class="seeres" id="seeRes" hidden><svg class="i" id="seeIco"><use href="#i-ok"/></svg><span id="seeTxt">Lihat hasil</span><svg class="i" style="width:18px;height:18px"><path d="M12 5v14M5 12l7 7 7-7"/></svg></button>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/*CORE*/
+</script>
+<script>
+{
+const NOTES={'2022':{100000:151,50000:146,20000:141,10000:136,5000:131,2000:126,1000:121},'2016':{100000:151,50000:149,20000:147,10000:145,5000:143,2000:141,1000:141}};
+const st={den:100000,te:'2022',mode:1,img:null,an:null,adj:1,sens:1,anchorFlip:false,box:null,seed:null,ref:'',time:'',fresh:false,gen:0};
+const $=id=>document.getElementById(id);
+const rp=n=>'Rp'+n.toLocaleString('id-ID');
+const fmt=(n,d=1)=>n.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const ico=(n)=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// sapaan khas aplikasi bank
+{const h=new Date().getHours();$('greet').textContent=h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam'}
+function chips(){
+  $('denoms').innerHTML=Object.keys(NOTES[st.te]).sort((a,b)=>b-a).map(d=>`<button class="den" data-d="${d}" aria-pressed="${+d===st.den}"><b>${rp(+d)}</b><small>${NOTES[st.te][d]} × 65 mm</small></button>`).join('');
+  $('emisi').innerHTML=['2022','2016'].map(t=>`<button data-t="${t}" aria-pressed="${t===st.te}">TE ${t}</button>`).join('');
+  const L=NOTES[st.te][st.den];
+  $('sizeinfo').innerHTML=`${rp(st.den)} TE ${st.te} berukuran <b>${L} × 65 mm</b> (${fmt(L*65,0)} mm²). Agar dapat diganti, sisa fisik harus <b>lebih dari ${fmt(L*65*2/3,0)} mm²</b>.`;
+}
+$('denoms').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;st.den=+b.dataset.d;chips();run()};
+$('emisi').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.te=b.dataset.t;chips();run()};
+$('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;st.mode=+b.dataset.m;for(const c of $('mode').children)c.setAttribute('aria-pressed',c===b);run()};
+function steps(n){for(const li of $('steps').children){const s=+li.dataset.s;li.className=s<n?'done':s===n?'on':''}}
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2200)}
+// lembar bawah (bottom sheet)
+function openSheet(id){$(id).hidden=false}
+document.addEventListener('click',e=>{const s=e.target.closest('.sheet');if(!s)return;if(e.target===s||e.target.closest('[data-close]'))s.hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sheet').forEach(s=>s.hidden=true)});
+$('openGuide').onclick=()=>openSheet('sheetGuide');$('helpTop').onclick=()=>openSheet('sheetGuide');
+$('openAdj').onclick=()=>{openSheet('sheetAdj');if(matchMedia('(max-width:900px)').matches)$('stage').scrollIntoView({behavior:'smooth',block:'start'})};
+// pengingat latar rata & cahaya stabil sebelum kamera/galeri dibuka
+let preTarget='cam';
+const preOff=()=>{try{return localStorage.getItem('ss_pre_off')==='1'}catch(e){return false}};
+function pick(t){
+  if(preOff()){$(t).click();return}
+  preTarget=t;$('preGoT').textContent=t==='cam'?'Buka kamera':'Pilih foto';
+  $('preGo').querySelector('use').setAttribute('href',t==='cam'?'#i-cam':'#i-img');openSheet('sheetPre');
+}
+$('pickCam').onclick=()=>pick('cam');$('pickFile').onclick=()=>pick('file');$('drop').onclick=()=>pick('cam');
+$('preGo').onclick=()=>{if($('preSkip').checked){try{localStorage.setItem('ss_pre_off','1')}catch(e){}}$('sheetPre').hidden=true;$(preTarget).click()};
+function load(f){
+  if(!f)return;const url=URL.createObjectURL(f);const im=new Image();
+  im.onload=()=>{st.img=im;st.adj=1;st.sens=1;st.anchorFlip=false;st.box=null;st.seed=null;st.fresh=true;
+    const d=new Date(),p=n=>String(n).padStart(2,'0');st.ref='SS'+String(d.getFullYear()).slice(2)+p(d.getMonth()+1)+p(d.getDate())+'-'+Math.random().toString(16).slice(2,6).toUpperCase();
+    st.time=d.toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    $('adj').value=100;$('sens').value=100;$('adjv').textContent='100%';$('sensv').textContent='100%';prep();run()};
+  im.onerror=()=>alertBox('Foto tidak dapat dibaca. Coba format JPG atau PNG.');
+  im.src=url;
+}
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};$('cam').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+const stage=$('stage');
+stage.ondragover=e=>e.preventDefault();stage.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])};
+function alertBox(msg){
+  $('seeRes').hidden=true;
+  $('blank').hidden=true;$('res').hidden=false;$('verdict').innerHTML='';
+  $('sico').innerHTML=ico('x');$('sico').style.background='var(--bad)';$('pill').textContent='Pemindaian gagal';$('rsub').textContent='';
+  $('pct').textContent='–';$('bar').style.width='0';$('tbl').innerHTML='';$('warns').innerHTML=`<div class="wb">${ico('warn')}<span>${esc(msg)}</span></div>`;
+  $('scanState').textContent='Perlu foto ulang';steps(2);
+}
+let work=null,pix=null,pixS=null,drag=null;
+function prep(){ // perkecil foto sekali saja
+  const MAX=900,im=st.img,k=Math.min(1,MAX/Math.max(im.naturalWidth,im.naturalHeight));
+  const w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+  work=document.createElement('canvas');work.width=w;work.height=h;const x=work.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+  pix=x.getImageData(0,0,w,h);
+  const sw=Math.round(w/2),sh=Math.round(h/2),sc=document.createElement('canvas');sc.width=sw;sc.height=sh;const sx=sc.getContext('2d',{willReadFrequently:true});sx.drawImage(work,0,0,sw,sh);
+  pixS=sx.getImageData(0,0,sw,sh);
+  $('drop').hidden=true;$('cv').hidden=false;$('legend').hidden=false;$('focusHint').hidden=false;$('openAdj').disabled=false;
+  const ar=Math.max(0.6,Math.min(1.9,w/h));stage.style.aspectRatio=`${ar}`; // potret tampil tegak, lanskap tetap lebar
+  requestAnimationFrame(()=>setTimeout(centerPhoto,60));
+}
+const mob=()=>matchMedia('(max-width:900px)').matches;
+function centerPhoto(){ // letakkan foto di tengah area layar yang terlihat (di atas bar aksi)
+  const r=stage.getBoundingClientRect(),bar=mob()?document.querySelector('.abar').offsetHeight:0;
+  const top=scrollY+r.top+r.height/2-(innerHeight-bar)/2;window.scrollTo({top:Math.max(0,top),behavior:'smooth'});
+}
+// tombol "Lihat hasil" muncul bila struk belum terlihat
+let resVisible=false;
+try{new IntersectionObserver(es=>{resVisible=es[0].isIntersecting;seeRes()},{threshold:1,rootMargin:'0px 0px -110px 0px'}).observe($('pct'))}catch(e){}
+function seeRes(){const on=!!(st.an&&st.an.ok)&&!resVisible&&mob();$('seeRes').hidden=!on}
+$('seeRes').onclick=()=>$('rcpt').scrollIntoView({behavior:'smooth',block:'start'});
+function run(){
+  if(!st.img||!pix)return;
+  stage.classList.add('busy');$('scanState').textContent='Memindai…';
+  const gen=st.gen;
+  setTimeout(()=>{
+    if(gen!==st.gen)return; // dibatalkan oleh Mulai ulang
+    try{
+      const L=NOTES[st.te][st.den],o={maxPieces:st.mode===2?2:1,sens:st.sens};
+      if(st.box){st.an=SCAN.analyze(pix,{L,W:65},{...o,box:st.box,seed:st.seed})}
+      else{ // otomatis: cari uang di seluruh foto, lalu ulangi di kotak sekitar uang (latar lokal lebih akurat)
+        const k=pixS.width/pix.width,a1=SCAN.analyze(pixS,{L,W:65},{...o,seed:st.seed?st.seed.map(v=>v*k):null});
+        if(a1.ok){const g=a1.suggest;st.box={x0:g.x0/k,y0:g.y0/k,x1:g.x1/k,y1:g.y1/k};const r=a1.pieces[0].r;st.seed=st.seed||r.P((r.mnu+r.mxu)/2,(r.mnv+r.mxv)/2).map(v=>v/k);
+          const a2=SCAN.analyze(pix,{L,W:65},{...o,box:st.box,seed:st.seed});st.an=a2.ok?a2:SCAN.analyze(pix,{L,W:65},o)}
+        else st.an=SCAN.analyze(pix,{L,W:65},o);
+      }
+    }catch(err){console.error(err);st.an={ok:false,reason:'Terjadi kesalahan saat memproses foto.'}}
+    stage.classList.remove('busy');
+    if(!st.an.ok){draw();alertBox(st.an.reason);return}
+    render();
+    if(st.fresh){st.fresh=false;centerPhoto()}
+  },40);
+}
+function cur(){ // nilai setelah koreksi skala
+  const a=st.an,s=a.scale*st.adj,L=NOTES[st.te][st.den];
+  return {s,L,pct:100*a.areaPx/(L*65*s*s),area:a.areaPx/(s*s),dims:a.pieces.map(p=>({len:p.L/s,wid:p.Wd/s}))};
+}
+function draw(){
+  const cv=$('cv'),a=st.an;if(!work)return;
+  const w=work.width,h=work.height;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const g=cv.getContext('2d');g.drawImage(work,0,0);
+  const lw=Math.max(2,w/320);
+  if(a&&a.ok&&!drag){
+    const id=g.getImageData(0,0,w,h),d=id.data;
+    for(let p=0;p<a.mask.length;p++){if(a.mask[p]){const i=p*4;d[i]=d[i]*.4+47*.6;d[i+1]=d[i+1]*.4+208*.6;d[i+2]=d[i+2]*.4+200*.6}}
+    g.putImageData(id,0,0);
+    g.lineWidth=lw;g.strokeStyle='#7cc4ff';
+    for(const p of a.pieces){g.beginPath();p.r.corners.forEach((c,i)=>i?g.lineTo(...c):g.moveTo(...c));g.closePath();g.stroke()}
+    if(st.mode!==2){
+      const c=cur(),r=a.pieces[0].r,Lp=c.L*c.s,Wp=65*c.s;
+      let anchor=a.anchor;if(st.anchorFlip)anchor=anchor==='min'?'max':'min';
+      const u0=anchor==='min'?r.mnu:r.mxu-Lp,vmid=(r.mnv+r.mxv)/2;
+      const v0=r.wid>=Wp?r.mnv:(a.scaleFrom==='lebar'?r.mnv:vmid-Wp/2);
+      const pts=[r.P(u0,v0),r.P(u0+Lp,v0),r.P(u0+Lp,v0+Wp),r.P(u0,v0+Wp)];
+      g.setLineDash([lw*4,lw*3]);g.strokeStyle='#c9a227';g.lineWidth=lw*1.3;g.beginPath();pts.forEach((c,i)=>i?g.lineTo(...c):g.moveTo(...c));g.closePath();g.stroke();g.setLineDash([]);
+    }
+    const c=cur();g.font=`700 ${Math.max(13,w/45)}px "Plus Jakarta Sans",sans-serif`;
+    a.pieces.forEach((p,i)=>{const t=`${fmt(c.dims[i].len,0)} × ${fmt(c.dims[i].wid,0)} mm`;const [cx,cy]=p.r.P((p.r.mnu+p.r.mxu)/2,(p.r.mnv+p.r.mxv)/2);const tw=g.measureText(t).width,hh=26+w/45;
+      g.fillStyle='#062a5ce6';g.beginPath();g.roundRect?g.roundRect(cx-tw/2-10,cy-hh/2,tw+20,hh,hh/2):g.rect(cx-tw/2-10,cy-hh/2,tw+20,hh);g.fill();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(t,cx,cy+1)});
+  }
+  // kotak fokus: luar kotak diredupkan, sudut bisa digeser
+  const b=st.box;if(!b)return;
+  g.fillStyle='rgba(4,12,26,.55)';
+  g.fillRect(0,0,w,b.y0);g.fillRect(0,b.y1,w,h-b.y1);g.fillRect(0,b.y0,b.x0,b.y1-b.y0);g.fillRect(b.x1,b.y0,w-b.x1,b.y1-b.y0);
+  g.setLineDash([lw*3,lw*2]);g.strokeStyle='#fff';g.lineWidth=lw;g.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);g.setLineDash([]);
+  const hr=handleR()*0.55;g.fillStyle='#fff';g.strokeStyle='#0072C6';g.lineWidth=lw*1.2;
+  for(const [x,y] of [[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]]){g.beginPath();g.arc(x,y,hr,0,7);g.fill();g.stroke()}
+  if(st.seed&&!drag){const [x,y]=st.seed;g.fillStyle='#c9a227';g.beginPath();g.arc(x,y,lw*2.5,0,7);g.fill()}
+}
+// ----- interaksi kotak fokus & ketuk uang -----
+function toImg(e){const cv=$('cv'),r=cv.getBoundingClientRect(),w=cv.width,h=cv.height,k=Math.min(r.width/w,r.height/h);
+  return [(e.clientX-r.left-(r.width-w*k)/2)/k,(e.clientY-r.top-(r.height-h*k)/2)/k,k]}
+function handleR(){const cv=$('cv'),r=cv.getBoundingClientRect(),k=Math.min(r.width/cv.width,r.height/cv.height)||1;return 22/k}
+const cvEl=$('cv');
+cvEl.addEventListener('pointerdown',e=>{
+  if(!st.img)return;const [x,y]=toImg(e),R=handleR(),b=st.box;cvEl.setPointerCapture(e.pointerId);
+  drag={x,y,sx:x,sy:y,moved:false,mode:'new',b0:b?{...b}:null};
+  if(b){const cs={nw:[b.x0,b.y0],ne:[b.x1,b.y0],se:[b.x1,b.y1],sw:[b.x0,b.y1]};
+    for(const k in cs){if(Math.hypot(cs[k][0]-x,cs[k][1]-y)<R){drag.mode=k;break}}
+    if(drag.mode==='new'&&x>b.x0&&x<b.x1&&y>b.y0&&y<b.y1)drag.mode='move';}
+});
+cvEl.addEventListener('pointermove',e=>{
+  if(!drag)return;const [x,y]=toImg(e),w=cvEl.width,h=cvEl.height,cl=(v,m)=>Math.max(0,Math.min(m,v));
+  if(!drag.moved&&Math.hypot(x-drag.sx,y-drag.sy)<handleR()*0.35)return;drag.moved=true;
+  let b=drag.b0?{...drag.b0}:{x0:drag.sx,y0:drag.sy,x1:drag.sx,y1:drag.sy};const dx=x-drag.sx,dy=y-drag.sy;
+  if(drag.mode==='move'){const bw=b.x1-b.x0,bh=b.y1-b.y0;b.x0=cl(b.x0+dx,w-bw);b.y0=cl(b.y0+dy,h-bh);b.x1=b.x0+bw;b.y1=b.y0+bh}
+  else if(drag.mode==='new'){b={x0:Math.min(drag.sx,x),y0:Math.min(drag.sy,y),x1:Math.max(drag.sx,x),y1:Math.max(drag.sy,y)}}
+  else{if(drag.mode.includes('n'))b.y0=y;if(drag.mode.includes('s'))b.y1=y;if(drag.mode.includes('w'))b.x0=x;if(drag.mode.includes('e'))b.x1=x;
+    b={x0:Math.min(b.x0,b.x1),y0:Math.min(b.y0,b.y1),x1:Math.max(b.x0,b.x1),y1:Math.max(b.y0,b.y1)}}
+  b.x0=cl(b.x0,w);b.x1=cl(b.x1,w);b.y0=cl(b.y0,h);b.y1=cl(b.y1,h);st.box=b;draw();
+});
+function endDrag(){
+  if(!drag)return;const d=drag;drag=null;
+  if(!d.moved){ // ketuk = pilih uang di titik itu
+    const b=st.box;st.seed=[d.sx,d.sy];
+    if(b&&!(d.sx>b.x0&&d.sx<b.x1&&d.sy>b.y0&&d.sy<b.y1))st.box=null;
+    run();return}
+  const b=st.box;if(b&&(b.x1-b.x0<40||b.y1-b.y0<40)){st.box=d.b0;draw();return}
+  if(st.seed&&b&&!(st.seed[0]>b.x0&&st.seed[0]<b.x1&&st.seed[1]>b.y0&&st.seed[1]<b.y1))st.seed=null;
+  run();
+}
+cvEl.addEventListener('pointerup',endDrag);cvEl.addEventListener('pointercancel',()=>{drag=null;draw()});
+function status(p){return p>=70?{t:'Kemungkinan Layak Ditukar',c:'var(--ok)',k:'LAYAK',i:'ok'}:p>66.67-3.67?{t:'Zona Batas — Perlu Cek Petugas',c:'var(--warn)',k:'BATAS',i:'warn'}:{t:'Kemungkinan Tidak Layak',c:'var(--bad)',k:'TIDAK LAYAK',i:'x'}}
+function head(){ // status utama struk
+  const a=st.an,c=cur(),s=status(c.pct),q=a.quality||{};
+  if(st.mode!==3&&(q.ar>4||c.pct<30))return {t:'Periksa Foto',c:'var(--mut)',i:'warn'};
+  if(st.mode===3)return {t:'Diteliti Bank Indonesia',c:'var(--bi)',i:'info'};
+  if(st.mode===2&&a.extra>0)return {t:'Lebih dari 2 Bagian',c:'var(--bad)',i:'x'};
+  return s;
+}
+function setHead(){const hd=head();$('sico').innerHTML=ico(hd.i);$('sico').style.background=hd.c;$('pill').textContent=hd.t;
+  $('seeIco').querySelector('use').setAttribute('href','#i-'+hd.i);$('seeRes').style.background=hd.c;$('seeTxt').textContent='Lihat hasil · '+fmt(cur().pct)+'%';seeRes()}
+function render(){
+  const a=st.an,c=cur(),s=status(c.pct);
+  $('blank').hidden=true;$('res').hidden=false;
+  setHead();
+  $('rsub').textContent=`${rp(st.den)} · TE ${st.te} · ${['','Satu kesatuan','Terbelah 2 bagian','Terbakar sebagian'][st.mode]}`;
+  $('pct').textContent=fmt(c.pct)+'%';
+  $('bar').style.width=Math.min(100,c.pct)+'%';$('bar').style.background=st.mode===3?'var(--bi)':s.c;
+  const rows=[['Ukuran asli',`${c.L} × 65 mm`],['Luas asli',fmt(c.L*65,0)+' mm²'],['Luas fisik terukur',fmt(c.area,0)+' mm²'],
+    ...c.dims.map((d,i)=>[c.dims.length>1?`Dimensi bagian ${i+1}`:'Panjang × lebar terukur',`${fmt(d.len)} × ${fmt(d.wid)} mm`]),
+    ['Patokan skala',a.scaleFrom==='lebar'?'Lebar asli 65 mm':`Panjang asli ${c.L} mm`],['Batas minimal (> 2/3)',fmt(c.L*65*2/3,0)+' mm²']];
+  $('tbl').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+  const W=[];const L=c.L;
+  const q=a.quality||{},odd=q.ar>4||(c.pct<30&&st.mode!==3);
+  if(odd)W.push('Hasil tidak wajar: yang terukur mungkin bukan uang. Pastikan kotak fokus mencakup seluruh uang dengan sedikit ruang di sekelilingnya, ketuk uangnya, atau tekan Mulai ulang lalu foto kembali.');
+  if(a.touchesEdge)W.push('Uang menyentuh tepi kotak fokus atau tepi foto. Perbesar kotak, atau foto ulang dengan jarak dari tepi, agar luas tidak terpotong.');
+  if(q.rect<0.82&&st.mode!==3)W.push('Bentuk yang terdeteksi tidak seperti lembaran uang, mungkin menempel benda lain atau bayangan. Jauhkan benda lain dari uang, atur kotak fokus, atau ketuk uangnya.');
+  if(q.over>0.04)W.push('Ada pantulan cahaya (silau) di foto. Hindari lampu tepat di atas uang atau miringkan sedikit sumber cahaya.');
+  if(q.lum<45)W.push('Foto cukup gelap. Hasil tetap dihitung, tetapi tambah cahaya agar tepi uang lebih jelas.');
+  if(q.contrast<1.6)W.push('Warna uang dan latar mirip. Gunakan latar yang warnanya kontras dengan uang.');
+  if(q.bgLum>190)W.push('Latar terang. Bagian uang yang pucat (tanda air) bisa tidak terhitung; latar gelap memberi hasil paling akurat.');
+  if(st.mode===1&&a.scaleFrom==='lebar'&&c.dims[0].len>L*1.04){
+    const all=NOTES[st.te],near=Object.keys(all).find(k=>Math.abs(all[k]-c.dims[0].len)<3);
+    W.push(`Panjang terukur (${fmt(c.dims[0].len,0)} mm) melebihi ${rp(st.den)} TE ${st.te}.`+(near?` Cocok dengan ${rp(+near)}, periksa pilihan pecahan.`:' Periksa pilihan pecahan atau tahun emisi.'));
+  }
+  if(a.extra>0&&st.mode===1)W.push('Terdeteksi lebih dari 1 bagian. Jika uang terpisah menjadi 2 bagian, pilih kondisi “Terbelah 2”.');
+  if(a.extra>0&&st.mode===2)W.push('Terdeteksi lebih dari 2 bagian. Uang yang tidak satu kesatuan hanya dapat dinilai jika terdiri dari 2 bagian dengan kedua nomor seri lengkap dan sama.');
+  if(st.mode===3)W.push('Uang terbakar sebagian tidak dinilai dengan batas luas 2/3. Persentase hanya informasi; bagian yang hangus gelap bisa tidak terhitung.');
+  if(st.mode===2&&a.pieces.length<2)W.push('Hanya 1 bagian terdeteksi. Letakkan kedua bagian berdampingan dengan sedikit jarak.');
+  if(st.mode===1&&a.pieces.length===1&&c.pct<99&&a.scaleFrom==='panjang')W.push('Skala diambil dari panjang uang karena lebar terlihat terpotong. Pastikan panjang asli masih utuh.');
+  $('warns').innerHTML=W.map(x=>`<div class="wb">${ico('warn')}<span>${x}</span></div>`).join('');
+  $('refno').textContent=st.ref;$('reftime').textContent=st.time;
+  $('scanState').textContent='Selesai dipindai';steps(3);
+  draw();verdict();
+}
+function verdict(){ // rekomendasi singkat; keaslian, kesengajaan & nomor seri diperiksa petugas
+  if(!st.an||!st.an.ok)return;
+  const c=cur(),s=status(c.pct),m=st.mode,qq=st.an.quality||{};
+  const cek=m===2?'Petugas tetap memeriksa ciri keaslian, kerusakan tidak disengaja, serta kedua nomor seri yang harus lengkap dan sama.':'Petugas tetap memeriksa ciri keaslian dan memastikan kerusakan tidak disengaja.';
+  let txt,col,ic='info';
+  if(m!==3&&(qq.ar>4||c.pct<30)){txt='Hasil belum bisa dipakai. Atur kotak fokus agar seluruh uang masuk, atau foto ulang dengan latar yang rata dan cahaya stabil.';col='var(--mut)';ic='warn'}
+  else if(m===3){txt='Uang terbakar sebagian diganti bila hasil penelitian Bank Indonesia menyatakan keasliannya masih dapat dikenali, tanpa syarat luas 2/3. Bawa ke kantor BI apa adanya.';col='var(--tint)'}
+  else if(s.k==='TIDAK LAYAK'){txt='Sisa fisik diperkirakan sama dengan atau kurang dari 2/3 ukuran asli. Kemungkinan besar tidak diberikan penggantian.';col='var(--bad)';ic='x'}
+  else if(m===2&&st.an.extra>0){txt='Lebih dari 2 bagian terdeteksi. Uang yang terpisah hanya dapat diganti jika terdiri dari 2 bagian dengan kedua nomor seri lengkap dan sama.';col='var(--bad)';ic='x'}
+  else if(s.k==='BATAS'){txt=(c.pct>66.67?'Estimasi sedikit di atas 2/3':'Estimasi sedikit di bawah atau tepat 2/3')+' ukuran asli, masih dalam batas kesalahan foto. Bawa ke loket untuk diukur petugas. '+cek;col='var(--warn)';ic='warn'}
+  else{txt='Luas fisik memenuhi syarat lebih dari 2/3. '+cek;col='var(--ok)';ic='ok'}
+  setHead();
+  $('verdict').innerHTML=ico(ic)+`<span>${txt}</span>`;$('verdict').style.background=`color-mix(in srgb, ${col} 12%, transparent)`;$('verdict').style.color=col;
+}
+$('adj').oninput=e=>{st.adj=e.target.value/100;$('adjv').textContent=e.target.value+'%';if(st.an&&st.an.ok)render()};
+$('sens').onchange=e=>{st.sens=e.target.value/100;run()};$('sens').oninput=e=>$('sensv').textContent=e.target.value+'%';
+$('flip').onclick=()=>{st.anchorFlip=!st.anchorFlip;draw()};
+// ----- mulai ulang dari awal -----
+function restart(){
+  st.gen++;Object.assign(st,{den:100000,te:'2022',mode:1,img:null,an:null,adj:1,sens:1,anchorFlip:false,box:null,seed:null,ref:'',time:'',fresh:false});
+  work=pix=pixS=null;drag=null;stage.classList.remove('busy');
+  const cv=$('cv');cv.getContext('2d').clearRect(0,0,cv.width,cv.height);cv.hidden=true;
+  $('drop').hidden=false;stage.style.aspectRatio='';$('seeRes').hidden=true;$('legend').hidden=true;$('focusHint').hidden=true;$('openAdj').disabled=true;$('scanState').textContent='Belum ada foto';
+  $('res').hidden=true;$('blank').hidden=false;$('warns').innerHTML='';$('tbl').innerHTML='';$('verdict').innerHTML='';
+  for(const i of ['file','cam'])$(i).value='';
+  for(const c of $('mode').children)c.setAttribute('aria-pressed',c.dataset.m==='1');
+  $('adj').value=100;$('sens').value=100;$('adjv').textContent='100%';$('sensv').textContent='100%';
+  document.querySelectorAll('.sheet').forEach(x=>x.hidden=true);
+  chips();steps(2);window.scrollTo({top:0,behavior:'smooth'});toast('Siap memindai uang baru');
+}
+function askRestart(){if(!st.img){restart();return}openSheet('sheetReset')}
+$('restart').onclick=askRestart;$('doReset').onclick=restart;
+chips();
+/*PWA*/
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+[
+ {
+  "file": "foto_uji.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 72.33,
+  "note": "latar gelap polos, ujung kanan sobek"
+ },
+ {
+  "file": "potret.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 72.33,
+  "note": "foto_uji diputar 90° (foto potret)"
+ },
+ {
+  "file": "dua.jpg",
+  "L": 151,
+  "maxPieces": 2,
+  "truePct": 100.0,
+  "note": "terbelah 2 bagian utuh"
+ },
+ {
+  "file": "tiga.jpg",
+  "L": 151,
+  "maxPieces": 2,
+  "truePct": 100.0,
+  "note": "3 bagian -> extra harus > 0"
+ },
+ {
+  "file": "j_gelap.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 75.05,
+  "note": "gelap"
+ },
+ {
+  "file": "j_kayu_miring_benda.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 75.05,
+  "note": "kayu miring benda"
+ },
+ {
+  "file": "j_kain.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 70.04,
+  "note": "kain"
+ },
+ {
+  "file": "j_sangat_gelap.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 75.05,
+  "note": "sangat gelap"
+ },
+ {
+  "file": "j_putih_silau.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 80.05,
+  "note": "putih silau"
+ },
+ {
+  "file": "j_bayangan_benda.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 75.05,
+  "note": "bayangan benda"
+ },
+ {
+  "file": "j_abu_di_kayu.jpg",
+  "L": 126,
+  "maxPieces": 1,
+  "truePct": 80.05,
+  "note": "abu di kayu"
+ },
+ {
+  "file": "j_terang_miring.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 75.05,
+  "note": "terang miring"
+ },
+ {
+  "file": "j_kain_gelap_silau.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 70.04,
+  "note": "kain gelap silau"
+ },
+ {
+  "file": "j_kayu_70.jpg",
+  "L": 151,
+  "maxPieces": 1,
+  "truePct": 70.04,
+  "note": "kayu 70"
+ }
+]

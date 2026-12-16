@@ -1,0 +1,8 @@
+{
+  "name": "smartscan-tests",
+  "private": true,
+  "type": "module",
+  "description": "Runner referensi mesin ukur JS sebagai patokan port Rust",
+  "scripts": { "ref": "node reference.mjs", "ref:write": "node reference.mjs --write" },
+  "devDependencies": { "jpeg-js": "0.4.4" }
+}

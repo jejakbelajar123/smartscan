@@ -22,3 +22,9 @@ Alat pra-asesmen keutuhan uang Rupiah kertas rusak. Semua proses di browser, tan
 
 ## Saat memperbarui
 Setiap kali mengubah file, naikkan versi di baris `CACHE_NAME` pada `sw.js` (misal `smartscan-v2`) agar HP pengguna mengambil versi baru.
+
+## Pengembangan
+Sumber ada di folder `dev/` (lihat **CLAUDE.md**). Jangan edit `index.html` langsung — ubah `dev/ui/ui.html`
+atau `dev/engine-js/core.js`, lalu jalankan `python3 dev/build.py`.
+Rencana migrasi mesin ukur ke Rust/WebAssembly: **docs/RUST_PLAN.md**.
+
