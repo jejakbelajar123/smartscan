@@ -20,6 +20,7 @@ dev/
   engine-js/core.js   mesin ukur JavaScript (objek global SCAN, fungsi SCAN.analyze) — SUMBER KEBENARAN algoritma
   tests/
     reference.mjs     runner patokan: jalankan core.js pada semua foto uji
+    score.mjs         penilai akurasi & kecepatan vs persen sebenarnya (target ada di docs/RUST_PLAN.md)
     fixtures/*.jpg    14 foto uji (latar gelap, kayu, kain, silau, gelap, benda lain, terbelah 2/3, potret)
     fixtures/cases.json    daftar kasus + persentase sebenarnya (truePct)
     fixtures/expected.json hasil core.js per kasus (tahap 1 & 2) = target paritas port Rust
@@ -32,6 +33,7 @@ docs/RUST_PLAN.md     rencana migrasi mesin ukur ke Rust → WebAssembly
 ```bash
 python3 dev/build.py                         # build index.html (+ naikkan cache sw.js bila berubah)
 cd dev/tests && npm install && node reference.mjs          # uji mesin JS pada 14 foto
+node score.mjs [hasil.json]                  # nilai akurasi (default: baseline JS)
 node reference.mjs --write                   # perbarui expected.json (hanya bila algoritma JS sengaja diubah)
 python3 -m http.server 8080                  # coba lokal: http://localhost:8080
 ```
@@ -67,5 +69,10 @@ UI menjalankan 2 tahap: tahap 1 di foto ½ ukuran untuk mencari uang → kotak s
 - Pesan commit dalam Bahasa Indonesia.
 
 ## Status migrasi Rust
-Lihat **docs/RUST_PLAN.md**. Ringkasnya: mesin ukur (core.js) di-port 1:1 ke Rust → WebAssembly,
-UI tetap HTML/JS, core.js tetap disimpan sebagai cadangan bila WASM gagal dimuat.
+Lihat **docs/RUST_PLAN.md**. Tujuan: mesin ukur Rust → WebAssembly yang **lebih cepat dan lebih akurat**
+dari core.js, dengan target terukur:
+- akurasi: rata-rata selisih ≤ 0,4 poin (baseline JS 1,11), terbesar ≤ 1,5 (baseline 3,78), bias ±0,3 (baseline −0,99)
+- kecepatan: 2 tahap ≤ 150 ms di laptop, ≤ 400 ms di HP, UI tidak membeku (Web Worker)
+Urutan: port 1:1 + uji paritas dulu → WASM/Worker/SIMD → perbaikan akurasi satu per satu (diukur score.mjs)
+→ uji foto asli → integrasi. UI tetap HTML/JS; core.js tetap sebagai cadangan.
+Setiap perubahan algoritma harus menaikkan skor dan tidak memperburuk satu pun foto uji > 0,3 poin.
